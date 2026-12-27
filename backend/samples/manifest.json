@@ -1,0 +1,38 @@
+[
+  {
+    "id": "rack-42u-dc",
+    "title": "ЦОД-стойка 42U (демо)",
+    "description": "Смешанная нагрузка: серверы, СХД 4U, коммутаторы, ИБП и окна под 1U/2U.",
+    "rack_height_u": 42,
+    "expected_occupied_u": 28,
+    "expected_free_u": 14,
+    "expected_max_1u": 14,
+    "expected_max_2u": 6,
+    "is_synthetic": true,
+    "filename": "rack_42u_dc.jpg"
+  },
+  {
+    "id": "rack-24u-office",
+    "title": "Офисная стойка 24U (демо)",
+    "description": "Нечётные свободные окна — наглядно видна разница между местами под 1U и 2U.",
+    "rack_height_u": 24,
+    "expected_occupied_u": 13,
+    "expected_free_u": 11,
+    "expected_max_1u": 11,
+    "expected_max_2u": 4,
+    "is_synthetic": true,
+    "filename": "rack_24u_office.jpg"
+  },
+  {
+    "id": "rack-12u-lab",
+    "title": "Настенный шкаф 12U (демо)",
+    "description": "Компактная стойка 12U с лёгкой перспективой съёмки снизу вверх.",
+    "rack_height_u": 12,
+    "expected_occupied_u": 6,
+    "expected_free_u": 6,
+    "expected_max_1u": 6,
+    "expected_max_2u": 3,
+    "is_synthetic": true,
+    "filename": "rack_12u_lab.jpg"
+  }
+]

@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.env
+.env.*
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+
+# ML datasets, runs, local yaml configs & heavy weights (keep only production pair for Railway!)
+runs/
+ml/datasets/
+ml/runs/
+ml/eval_outputs/
+ml/dataset.yaml
+ml/dataset_clean.yaml
+ml/dataset_mc.yaml
+ml/dataset_v4.yaml
+*.pt
+*.onnx
+!ml/weights/.gitkeep
+!ml/weights/best.pt
+!ml/weights/aux_recall.pt
+
+# Coursework binaries, drafts & Word lock files (keep docs/assets/, ANNOTATION_GUIDE.md, DEPLOY_RAILWAY.md)
+docs/*.docx
+docs/*.pdf
+docs/*.mp4
+docs/*.pptx
+docs/~$*
+docs/Пояснение_*.md
+
+# OS / IDE / Logs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

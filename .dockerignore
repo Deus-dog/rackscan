@@ -1,0 +1,26 @@
+# Exclude everything not needed inside the Railway runtime Docker image
+.git
+.gitignore
+README.md
+docs/
+runs/
+ml/datasets/
+ml/runs/
+ml/eval_outputs/
+ml/*.py
+ml/*.yaml*
+ml/requirements.txt
+ml/weights/*.pt
+!ml/weights/best.pt
+!ml/weights/aux_recall.pt
+ml/weights/*.onnx
+frontend/node_modules/
+frontend/dist/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.log
+.vscode/
+.idea/
