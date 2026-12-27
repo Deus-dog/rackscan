@@ -1,5 +1,3 @@
-"""Проверка датасета YOLO (1 класс: device) перед обучением — для п. 2.1–2.2 курсовой."""
-
 from __future__ import annotations
 
 import argparse

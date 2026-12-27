@@ -1,10 +1,3 @@
-"""Скачивает открытые реальные фото 19-дюймовых стоек с Wikimedia Commons (CC BY / CC BY-SA)
-и сохраняет реестр источников и лицензий в sources.csv (для раздела «Источники» курсовой).
-
-Пример:
-  python ml/fetch_wikimedia.py --limit 40 --out ml/datasets/wikimedia_real
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -62,7 +55,7 @@ def main() -> None:
     saved = 0
     rows: list[list[str]] = []
 
-    # Запрашиваем imageinfo пачками по 15 штук (бережно к API)
+
     for start in range(0, len(titles), 15):
         if saved >= args.limit:
             break

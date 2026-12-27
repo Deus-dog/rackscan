@@ -1,5 +1,3 @@
-"""REST API FastAPI для сервиса «СтойкаСкан» (RackScan)."""
-
 from __future__ import annotations
 
 import base64
@@ -49,7 +47,7 @@ app = FastAPI(
     version="2.0.0",
 )
 
-MAX_UPLOAD_BYTES = 25 * 1024 * 1024  # 25 МБ на файл (защита памяти контейнера Railway)
+MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 MAX_BATCH_FILES = 12
 
 app.add_middleware(
@@ -130,11 +128,11 @@ def _parse_corners(corners_json: Optional[str]) -> Optional[list[Point2D]]:
 
 
 def _filter_devices_to_quad(raw_devices: list[dict], corners: list[Point2D]) -> tuple[list[dict], int]:
-    """Оставляет только устройства, центры которых попадают внутрь ручного контура стойки."""
+
     if not raw_devices:
         return [], 0
     quad = order_corners(np.array([[c.x, c.y] for c in corners], dtype=np.float32))
-    # Небольшой допуск наружу (для крепёжных «ушей» и слегка выступающих рамок)
+
     center = quad.mean(axis=0)
     expanded = center + (quad - center) * np.array([1.14, 1.06], dtype=np.float32)
     kept: list[dict] = []
@@ -225,7 +223,7 @@ def _run_analysis(
         filename=filename,
         image_width_px=w,
         image_height_px=h,
-        detector_mode=detector.mode,  # type: ignore[arg-type]
+        detector_mode=detector.mode,
         detector_label=detector.label,
         model_path=detector.model_path,
         corners=corners,
@@ -418,7 +416,7 @@ async def analyze_batch(
 
 @app.post("/api/recalculate", response_model=AnalyzeResponse, tags=["Анализ"])
 def recalculate(payload: RecalculateRequest) -> AnalyzeResponse:
-    """Пересчитывает геометрию, слоты и раскладку 1U/2U без повторного запуска детектора."""
+
     _validate_corners(payload.corners)
 
     raw_devices = [
@@ -532,7 +530,6 @@ def export_csv(report: AnalyzeResponse) -> StreamingResponse:
     )
 
 
-# Раздача собранного React-фронтенда в одном сервисе (Railway / Docker / прод)
 _FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 if _FRONTEND_DIST.is_dir():
     _assets_dir = _FRONTEND_DIST / "assets"

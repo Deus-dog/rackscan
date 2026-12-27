@@ -50,7 +50,6 @@ select {
   font-variant-numeric: tabular-nums;
 }
 
-/* Shell & Header */
 .shell {
   min-height: 100vh;
   display: flex;
@@ -148,7 +147,6 @@ select {
   background: #f59e0b;
 }
 
-/* Main */
 .main {
   max-width: 1360px;
   width: 100%;
@@ -159,7 +157,6 @@ select {
   gap: 16px;
 }
 
-/* Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -254,7 +251,6 @@ select {
   border-color: #fecaca;
 }
 
-/* Panels */
 .panel {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -262,7 +258,6 @@ select {
   box-shadow: var(--shadow-sm);
 }
 
-/* Balanced Inviting Landing */
 .landing-drop {
   margin-top: 44px;
   min-height: 390px;
@@ -334,7 +329,6 @@ select {
   color: var(--line-strong);
 }
 
-/* Stage */
 .stage-panel {
   overflow: hidden;
   box-shadow: var(--shadow-md);
@@ -421,7 +415,6 @@ select {
   accent-color: var(--blue-deep);
 }
 
-/* 3D Studio Viewport */
 .stage-viewport {
   position: relative;
   min-height: 455px;
@@ -515,7 +508,6 @@ select {
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Smooth zoom-in animation when opening a single rack */
 @keyframes rackZoomIn {
   from {
     opacity: 0.3;
@@ -626,7 +618,6 @@ select {
   pointer-events: none;
 }
 
-/* Unit Ruler on the Left Rail in Focus Mode */
 .rack3d-ruler {
   position: absolute;
   left: -30px;
@@ -815,7 +806,6 @@ select {
   z-index: 6;
 }
 
-/* Flat Rack Selector Strip */
 .rack-strip {
   display: flex;
   align-items: center;
@@ -927,7 +917,6 @@ select {
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
 }
 
-/* Metrics Cards */
 .metrics-strip {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -971,7 +960,6 @@ select {
   color: var(--ink-3);
 }
 
-/* Meta row */
 .meta-row {
   display: flex;
   align-items: center;
@@ -1019,7 +1007,6 @@ select {
   font-size: 12.5px;
 }
 
-/* Inspector */
 .inspector {
   display: grid;
   grid-template-columns: minmax(320px, 0.92fr) minmax(380px, 1.08fr);
@@ -1091,7 +1078,6 @@ select {
   color: var(--ink-3);
 }
 
-/* Tabs & Tables */
 .tabs {
   display: flex;
   gap: 4px;
@@ -1375,10 +1361,6 @@ select {
   }
 }
 
-/* ============================================================
-   Detailed Showcase Pseudo-3D Rack (classic .rack3d-* untouched)
-   ============================================================ */
-
 .stage-style-switch {
   position: absolute;
   top: 12px;
@@ -1619,7 +1601,6 @@ select {
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
-/* Front Matte-White Architectural Bezel (4 open strips) */
 .drack-front-frame {
   position: absolute;
   inset: 0;
@@ -1718,7 +1699,6 @@ select {
   box-shadow: inset 0 1px 1px rgba(15, 23, 42, 0.25);
 }
 
-/* Unit ruler in focus mode */
 .drack-ruler {
   position: absolute;
   left: -30px;
@@ -1740,7 +1720,6 @@ select {
   line-height: 1;
 }
 
-/* Recessed Dark-Slate Cabinet Cavity */
 .drack-cavity {
   position: absolute;
   top: var(--drack-top);
@@ -1812,7 +1791,6 @@ select {
   background: #273449;
 }
 
-/* Perforated EIA-310 Vertical Mounting Rails */
 .drack-rail {
   position: absolute;
   top: 0;
@@ -1854,14 +1832,12 @@ select {
   right: 0;
 }
 
-/* Bay content layer */
 .drack-bay-content {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
 }
 
-/* Extruded 3D Hardware Modules */
 .drack-dev {
   --dev-d: 10px;
   position: absolute;
@@ -2137,7 +2113,6 @@ select {
   box-shadow: 0 0 4px rgba(245, 158, 11, 0.9);
 }
 
-/* Recessed Luminous Free / Suspect / Conflict Slots */
 .drack-slot-box {
   position: absolute;
   left: calc(var(--drack-rail) + 1px);
@@ -2315,7 +2290,6 @@ select {
   color: #0f172a;
 }
 
-/* Fleet Multi-Rack Placement Planner */
 .fleet-planner {
   overflow: hidden;
 }
@@ -2413,7 +2387,6 @@ select {
   border-radius: 6px;
 }
 
-/* Inline U-height stepper & blank toggle */
 .u-stepper {
   display: inline-flex;
   align-items: center;
@@ -2517,7 +2490,6 @@ select {
   filter: brightness(0.95);
 }
 
-/* WebGL 3D Canvas */
 .stage-viewport.is-webgl {
   padding: 0;
   display: block;
@@ -2544,7 +2516,6 @@ select {
   text-align: center;
 }
 
-/* Additional Detailed CSS 3D device motifs */
 .drack-dev.is-ups .drack-chassis {
   background: linear-gradient(180deg, #27303f 0%, #151b24 100%);
   color: #e2e8f0;
@@ -2578,7 +2549,6 @@ select {
   border: 1px solid rgba(148, 163, 184, 0.45);
 }
 
-/* Device class badge */
 .type-badge {
   display: inline-block;
   padding: 2px 7px;
@@ -2589,7 +2559,6 @@ select {
   white-space: nowrap;
 }
 
-/* Audit History / Before-After Diff */
 .audit-history {
   overflow: hidden;
 }
@@ -2729,7 +2698,6 @@ select {
   color: #991b1b;
 }
 
-/* Printable multi-rack PDF passport */
 .print-only {
   display: none;
 }

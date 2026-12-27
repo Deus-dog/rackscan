@@ -7,7 +7,7 @@ async function handleJson(res) {
       const err = await res.json();
       if (err?.detail) detail = err.detail;
     } catch {
-      // ignore non-JSON body
+
     }
     throw new Error(detail);
   }
@@ -137,7 +137,7 @@ export async function recalculateRack(rack, overrides = {}) {
       body: JSON.stringify(payload),
     })
   );
-  // Сохраняем data URL исходного изображения локально, чтобы не гонять мегабайты туда-сюда
+
   return { ...updated, image_data_url: rack.image_data_url };
 }
 

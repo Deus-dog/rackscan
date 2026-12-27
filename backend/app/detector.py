@@ -1,11 +1,3 @@
-"""Загрузчик детектора YOLO26n (best.pt) и честный OpenCV превью-детектор.
-
-Если файл обученных весов ml/weights/best.pt найден и установлен ultralytics,
-используется реальная модель YOLO26n (1 класс: device).
-Иначе автоматически включается режим heuristic_preview (анализ горизонтальных
-панелей внутри монтажной зоны с помощью OpenCV), что явно отражается в API и UI.
-"""
-
 from __future__ import annotations
 
 import os
@@ -45,12 +37,8 @@ def fuse_hybrid_mc_recall(
     w_mc: float = 2.2,
     iou_thr: float = 0.45,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Гибрид многоклассовой YOLO26s-mc и 1-классовой YOLO26n-v3.
 
-    Подтверждённые обеими моделями устройства получают точные рамки (с весом w_mc)
-    и реальный класс оборудования от YOLO26s-mc; уверенные одиночные срабатывания
-    1-классовой модели добираются с классом -1 (`device`).
-    """
+
     m1 = c_mc >= mc_thr
     b1, c1, cl1 = b_mc[m1], c_mc[m1], cl_mc[m1]
     m2 = c_n >= n_thr
@@ -114,7 +102,7 @@ def wbf_fuse_boxes(
     iou_thr: float = 0.52,
     cls_lists: Optional[list[np.ndarray]] = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Weighted Boxes Fusion (координаты в px). При передаче cls_lists сохраняет лучший класс."""
+
     if weights is None:
         weights = [1.0] * len(box_lists)
     w_sum_total = float(sum(weights))
@@ -131,7 +119,7 @@ def wbf_fuse_boxes(
         )
     items.sort(key=lambda t: t[0], reverse=True)
 
-    clusters: list[list] = []  # [weighted_sum, weight_sum, conf_sum, avg_box, cls_votes]
+    clusters: list[list] = []
     for _, raw_c, wt, b, cl_id in items:
         best_ci = -1
         best_iou = iou_thr
@@ -173,15 +161,8 @@ def suppress_container_boxes(
     inside_thr: float = 0.72,
     child_ov_thr: float = 0.35,
 ) -> list[int]:
-    """Удаляет «контейнерные» и гигантские ложные рамки, перекрывающие стек устройств по вертикали.
 
-    Два консервативных правила (0 ложных удалений на реальных вертикальных блейдах/NAS):
-      1. Классический контейнер: рамка целиком охватывает >= 2 вертикально отдельных блоков
-         (inside >= 0.72), суммарно покрывающих >= 50% её высоты.
-      2. Частично смещённый ложный мега-бокс (например, боковая стенка/дверь шкафа):
-         перекрывает >= 3 вертикально отдельных значительно более мелких устройств
-         (ov_y >= 0.55 * h_child, ov_x >= 0.45 * min(w_parent, w_child), area_child <= 0.45 * area_parent).
-    """
+
     n = len(boxes)
     if n < 3:
         return list(range(n))
@@ -250,7 +231,7 @@ def _resolve_weights_path() -> Path:
 
 
 class RackDetector:
-    """Единая обёртка над YOLO26n и превью-детектором OpenCV."""
+
 
     def __init__(self) -> None:
         self._model = None
@@ -272,7 +253,7 @@ class RackDetector:
             self._init_error = f"Файл весов не найден: {weights_path}"
             return False
         try:
-            from ultralytics import YOLO  # type: ignore
+            from ultralytics import YOLO
 
             self._model = YOLO(str(weights_path))
             self._model_path = weights_path
@@ -376,7 +357,7 @@ class RackDetector:
         rack_height_u: Optional[int],
         conf: float = 0.25,
     ) -> list[dict]:
-        """Возвращает список словарей {id, label, confidence, bbox_px: [x1,y1,x2,y2]}."""
+
         if self._model is not None:
             return self._detect_yolo(img_bgr, conf=conf)
         return self._detect_heuristic_preview(img_bgr, corners, rack_height_u, conf=conf)
@@ -473,10 +454,8 @@ class RackDetector:
         rack_height_u: Optional[int],
         conf: float,
     ) -> list[dict]:
-        """Оценивает занятые горизонтальные полосы внутри распрямлённой рамы стойки.
 
-        Используется только как демонстрационный превью-режим до обучения YOLO26n.
-        """
+
         quad = points_to_array(corners)
         ih, iw = img_bgr.shape[:2]
         if rack_height_u and rack_height_u > 0:
@@ -497,12 +476,12 @@ class RackDetector:
         rect = cv2.warpPerspective(img_bgr, H, (dst_w, dst_h))
 
         gray = cv2.cvtColor(rect, cv2.COLOR_BGR2GRAY).astype(np.float32)
-        # Исключаем узкие боковые края направляющих (6% слева и справа)
+
         x_pad = int(dst_w * 0.06)
         inner = gray[:, x_pad : dst_w - x_pad]
         unit_px = UNIT_HEIGHT_MM * scale
 
-        # Построчный профиль текстуры и градиента (пустой проём заметно ровнее лицевой панели)
+
         row_std = np.std(inner, axis=1)
         sobel_x = np.abs(cv2.Sobel(inner, cv2.CV_32F, 1, 0, ksize=3))
         sobel_y = np.abs(cv2.Sobel(inner, cv2.CV_32F, 0, 1, ksize=3))
@@ -510,7 +489,7 @@ class RackDetector:
         row_gy = np.mean(sobel_y, axis=1)
         row_mean = np.mean(inner, axis=1)
 
-        # Нормализованный признак «наличия панели оборудования» в каждом юните
+
         unit_scores = np.zeros(n_u, dtype=np.float32)
         unit_bright = np.zeros(n_u, dtype=np.float32)
         for idx in range(n_u):
@@ -530,25 +509,24 @@ class RackDetector:
         span = max(high_ref - low_ref, 1.0)
         norm_score = np.clip((unit_scores - low_ref) / span, 0.0, 1.0)
 
-        # Для очень контрастных (чистых) стоек пустые проёмы сильно темнее и гладкие
+
         bright_low = float(np.percentile(unit_bright, 12))
         bright_high = float(np.percentile(unit_bright, 88))
         bright_span = max(bright_high - bright_low, 1.0)
         norm_bright = np.clip((unit_bright - bright_low) / bright_span, 0.0, 1.0)
 
         combined = 0.65 * norm_score + 0.35 * norm_bright
-        # Порог учитывает ползунок confidence, но остаётся стабильным на демо-фото
+
         thresh = 0.28 + 0.18 * max(0.0, min(0.8, conf - 0.15))
 
         occupied_mask = np.zeros(n_u, dtype=bool)
         for idx in range(n_u):
             if unit_scores[idx] > 14.0 or combined[idx] >= thresh:
-                # Отсеиваем явно пустую тёмную гладкую нишу
+
                 if unit_scores[idx] > 8.5 and (combined[idx] >= thresh or unit_scores[idx] > 18.0):
                     occupied_mask[idx] = True
 
-        # Группируем соседние занятые юниты, разрезая по чётким горизонтальным швам
-        # (так 2 отдельных 1U-устройства рядом не сливаются в один 2U-блок)
+
         groups: list[tuple[int, int]] = []
         i = 0
         while i < n_u:
@@ -560,7 +538,7 @@ class RackDetector:
                 seam_y = int(round((i + 1) * unit_px))
                 band = slice(max(0, seam_y - 5), min(dst_h, seam_y + 5))
                 seam_gy = float(np.max(row_gy[band])) if band.stop > band.start else 0.0
-                # Проверяем и разницу яркости / текстуры между соседними юнитами
+
                 color_prev = np.mean(rect[int(round(i * unit_px + unit_px * 0.2)) : int(round((i + 1) * unit_px - unit_px * 0.2)), x_pad : dst_w - x_pad], axis=(0, 1))
                 color_next = np.mean(rect[int(round((i + 1) * unit_px + unit_px * 0.2)) : int(round((i + 2) * unit_px - unit_px * 0.2)), x_pad : dst_w - x_pad], axis=(0, 1))
                 color_diff = float(np.linalg.norm(color_prev - color_next))

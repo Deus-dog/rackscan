@@ -1,5 +1,3 @@
-"""Геометрия EIA-310, гомография OpenCV, карта слотов и упаковка модулей 1U/2U/3U/4U."""
-
 from __future__ import annotations
 
 import math
@@ -38,15 +36,15 @@ from .schemas import (
 
 
 def order_corners(pts: np.ndarray) -> np.ndarray:
-    """Упорядочивает 4 точки как [TL, TR, BR, BL]."""
+
     pts = np.asarray(pts, dtype=np.float32).reshape(4, 2)
     s = pts.sum(axis=1)
     diff = np.diff(pts, axis=1).reshape(-1)
     ordered = np.zeros((4, 2), dtype=np.float32)
-    ordered[0] = pts[np.argmin(s)]      # top-left
-    ordered[2] = pts[np.argmax(s)]      # bottom-right
-    ordered[1] = pts[np.argmin(diff)]   # top-right
-    ordered[3] = pts[np.argmax(diff)]   # bottom-left
+    ordered[0] = pts[np.argmin(s)]
+    ordered[2] = pts[np.argmax(s)]
+    ordered[1] = pts[np.argmin(diff)]
+    ordered[3] = pts[np.argmax(diff)]
     return ordered
 
 
@@ -60,7 +58,7 @@ def array_to_points(arr: np.ndarray) -> list[Point2D]:
 
 
 def _trim_cabinet_bezel(img_bgr: np.ndarray, quad: np.ndarray) -> np.ndarray:
-    """Сужает внешний контур шкафа до внутренней монтажной зоны 19" (если есть однородная рамка)."""
+
     tw, th = 400, 800
     dst = np.array([[0, 0], [tw, 0], [tw, th], [0, th]], dtype=np.float32)
     H = cv2.getPerspectiveTransform(quad, dst)
@@ -69,18 +67,18 @@ def _trim_cabinet_bezel(img_bgr: np.ndarray, quad: np.ndarray) -> np.ndarray:
     gray = cv2.cvtColor(rect, cv2.COLOR_BGR2GRAY).astype(np.float32)
 
     def _find_bezel_edge(profile_std: np.ndarray, profile_mean: np.ndarray, limit: int) -> int:
-        # Ищем узкую однородную полосу рамки корпуса (std низкий), за которой идёт резкий скачок
+
         if limit < 8:
             return 0
         border_mean = float(np.median(profile_mean[2 : min(10, limit)]))
         border_std = float(np.median(profile_std[2 : min(10, limit)]))
         if border_std > 12.0:
             return 0
-        # Сначала доходим до конца ровной полосы
+
         idx = 2
         while idx < limit:
             if abs(float(profile_mean[idx]) - border_mean) > 10.0 or float(profile_std[idx]) > border_std + 12.0:
-                # Убеждаемся, что после границы действительно идёт внутренняя область (не одиночная линия шума)
+
                 window_mean = float(np.median(profile_mean[idx : min(idx + 8, limit + 16)]))
                 window_std = float(np.median(profile_std[idx : min(idx + 8, limit + 16)]))
                 if abs(window_mean - border_mean) > 8.0 or window_std > border_std + 8.0:
@@ -100,7 +98,7 @@ def _trim_cabinet_bezel(img_bgr: np.ndarray, quad: np.ndarray) -> np.ndarray:
     top = _find_bezel_edge(row_std, row_mean, max_y)
     bottom = _find_bezel_edge(row_std[::-1], row_mean[::-1], max_y)
 
-    # Применяем сужение только если найдена согласованная рамка (хотя бы с 2 противоположных сторон)
+
     has_lr = left >= 6 and right >= 6
     has_tb = top >= 6 and bottom >= 6
     if not (has_lr and has_tb):
@@ -115,16 +113,14 @@ def _trim_cabinet_bezel(img_bgr: np.ndarray, quad: np.ndarray) -> np.ndarray:
 
 
 def detect_rack_corners(img_bgr: np.ndarray) -> tuple[list[Point2D], str]:
-    """Пытается автоматически определить 4 угла монтажной зоны 19" стойки.
 
-    Возвращает упорядоченный список [TL, TR, BR, BL] и источник детекции.
-    """
+
     h, w = img_bgr.shape[:2]
     img_area = float(h * w)
     gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
     blur = cv2.GaussianBlur(gray, (5, 5), 0)
 
-    # Попытка 1: поиск чёткого четырёхугольного контура монтажной рамы
+
     edges = cv2.Canny(blur, 45, 140)
     kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5))
     closed = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, kernel, iterations=2)
@@ -150,7 +146,7 @@ def detect_rack_corners(img_bgr: np.ndarray) -> tuple[list[Point2D], str]:
         aspect = qw / qh
         if not (0.16 <= aspect <= 2.3):
             continue
-        # Приоритет крупным контурам с разумным положением в кадре
+
         cx = float(quad[:, 0].mean()) / w
         cy = float(quad[:, 1].mean()) / h
         center_bonus = 1.0 - min(0.5, math.hypot(cx - 0.5, cy - 0.5))
@@ -164,7 +160,7 @@ def detect_rack_corners(img_bgr: np.ndarray) -> tuple[list[Point2D], str]:
         src_name = "auto_inner_bay" if not np.allclose(refined, best_quad) else "auto_contour"
         return array_to_points(refined), src_name
 
-    # Попытка 2: оценка границ тёмного шкафа стойки по контрасту с фоном
+
     border_pixels = np.concatenate([gray[0, :], gray[-1, :], gray[:, 0], gray[:, -1]])
     bg_median = float(np.median(border_pixels))
     diff_mask = (np.abs(gray.astype(np.float32) - bg_median) > 22).astype(np.uint8) * 255
@@ -178,7 +174,7 @@ def detect_rack_corners(img_bgr: np.ndarray) -> tuple[list[Point2D], str]:
             quad = np.array([[x1, y1], [x2, y1], [x2, y2], [x1, y2]], dtype=np.float32)
             return array_to_points(quad), "auto_cabinet"
 
-    # Запасной вариант: аккуратный внутренний отступ
+
     mx, my = w * 0.08, h * 0.05
     quad = np.array([[mx, my], [w - mx, my], [w - mx, h - my], [mx, h - my]], dtype=np.float32)
     return array_to_points(quad), "default_inset"
@@ -189,12 +185,8 @@ def estimate_true_rect_aspect(
     image_width_px: Optional[int] = None,
     image_height_px: Optional[int] = None,
 ) -> tuple[float, bool]:
-    """Оценивает физическое отношение высоты к ширине (H/W) прямоугольной стойки.
 
-    При заметной перспективе использует классическое восстановление по 4 углам
-    (Zhang / Hartley), а при почти фронтальном снимке — отношение средних сторон.
-    Возвращает (ratio_h_over_w, used_perspective_recovery).
-    """
+
     q = order_corners(quad)
     w_px = 0.5 * (float(np.linalg.norm(q[1] - q[0])) + float(np.linalg.norm(q[2] - q[3])))
     h_px = 0.5 * (float(np.linalg.norm(q[3] - q[0])) + float(np.linalg.norm(q[2] - q[1])))
@@ -203,7 +195,7 @@ def estimate_true_rect_aspect(
     if image_width_px and image_height_px and _estimate_perspective_skew(q) > 0.025:
         cx = image_width_px * 0.5
         cy = image_height_px * 0.5
-        # Z-порядок углов: m1=TL, m2=TR, m3=BL, m4=BR
+
         m1 = np.array([q[0, 0] - cx, q[0, 1] - cy, 1.0], dtype=np.float64)
         m2 = np.array([q[1, 0] - cx, q[1, 1] - cy, 1.0], dtype=np.float64)
         m3 = np.array([q[3, 0] - cx, q[3, 1] - cy, 1.0], dtype=np.float64)
@@ -237,17 +229,15 @@ def estimate_rail_units_fft(
     min_u: int = 4,
     max_u: int = 52,
 ) -> Optional[float]:
-    """Оценивает высоту стойки в U по периодичности квадратных отверстий на направляющих (FFT).
 
-    По стандарту EIA-310 на каждый юнит (44.45 мм) приходится один повторяющийся блок из 3 отверстий.
-    """
+
     tw, th = 480, 1200
     dst = np.array([[0, 0], [tw, 0], [tw, th], [0, th]], dtype=np.float32)
     H = cv2.getPerspectiveTransform(order_corners(quad), dst)
     rect = cv2.warpPerspective(img_bgr, H, (tw, th))
     gray = cv2.cvtColor(rect, cv2.COLOR_BGR2GRAY).astype(np.float32)
 
-    # Левая и правая вертикальные направляющие (~1.5%..5.5% от края)
+
     left_strip = gray[:, int(tw * 0.01) : int(tw * 0.055)]
     right_strip = gray[:, int(tw * 0.945) : int(tw * 0.99)]
 
@@ -266,7 +256,7 @@ def estimate_rail_units_fft(
     peak_idx = int(np.argmax(band))
     peak_val = float(band[peak_idx])
     med_val = float(np.median(band)) + 1e-6
-    # Требуем уверенный спектральный пик (явно выраженная перфорация)
+
     if peak_val / med_val < 3.8:
         return None
     return float(min_u + peak_idx)
@@ -277,7 +267,7 @@ def _grid_alignment_error(
     quad: np.ndarray,
     candidate_u: int,
 ) -> float:
-    """Средняя ошибка попадания границ и высот найденных устройств в целочисленную сетку U."""
+
     if not raw_devices:
         return 0.5
     dst_w = EIA_PANEL_WIDTH_MM * PX_PER_MM_RECTIFIED
@@ -310,13 +300,8 @@ def estimate_rack_height_u(
     image_height_px: Optional[int] = None,
     img_bgr: Optional[np.ndarray] = None,
 ) -> AutoHeightEstimate:
-    """Автоматически определяет высоту стойки в юнитах (U) без ручного ввода.
 
-    Объединяет 3 физических признака стандарта EIA-310:
-      1. Соотношение сторон рабочей зоны H/W (с восстановлением перспективы по 4 углам).
-      2. Выравнивание границ и высот найденных устройств по целочисленной сетке 1U.
-      3. Периодичность перфорации вертикальных направляющих (FFT, если хорошо видна).
-    """
+
     ratio_hw, used_persp = estimate_true_rect_aspect(quad, image_width_px, image_height_px)
     aspect_u = ratio_hw * (EIA_PANEL_WIDTH_MM / UNIT_HEIGHT_MM)
 
@@ -337,7 +322,7 @@ def estimate_rack_height_u(
     if img_bgr is not None:
         rail_u = estimate_rail_units_fft(img_bgr, quad)
 
-    # Взвешенная базовая оценка
+
     terms: list[tuple[float, float]] = [(aspect_u, 1.2)]
     if dev_u is not None and 0.65 * aspect_u <= dev_u <= 1.55 * aspect_u:
         terms.append((dev_u, 0.9))
@@ -346,7 +331,7 @@ def estimate_rack_height_u(
 
     raw_est = sum(val * wt for val, wt in terms) / sum(wt for _, wt in terms)
 
-    # Ограничиваем кандидаты разумным диапазоном вокруг сырой оценки (исключаем кратные гармоники вроде 32U для 11U)
+
     low_bound = max(4, int(math.floor(raw_est * 0.72)))
     high_bound = min(52, int(math.ceil(raw_est * 1.32)))
     candidate_pool = [p for p in PRESET_RACKS_U if low_bound <= p <= high_bound]
@@ -439,18 +424,13 @@ def _extend_vertical_bounds_along_rails(
     image_width_px: int,
     image_height_px: int,
 ) -> tuple[float, float]:
-    """Расширяет верхнюю и нижнюю границы стойки вдоль найденных направляющих.
 
-    Использует два физических признака стойки, чтобы:
-      - НЕ захватывать колёсики и пол под стойкой (между колёсиками виден светлый пол);
-      - НЕ останавливаться посреди корпуса ПК, если по бокам продолжаются монтажные рельсы
-        (включая нижний ИБП под ПК).
-    """
+
     gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY).astype(np.float32)
     hsv = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2HSV).astype(np.float32)
     edges = cv2.Canny(gray.astype(np.uint8), 45, 130)
 
-    # Сэмплируем цвет фона далеко за пределами стойки (чтобы не попасть на чёрную раму шкафа!)
+
     bg_samples = []
     for y in np.linspace(max(0.0, y_top), min(image_height_px - 1.0, y_bot), 25):
         yi = int(y)
@@ -475,8 +455,7 @@ def _extend_vertical_bounds_along_rails(
         bg_med = 128.0
         bg_is_light = True
 
-    # Проверяем, есть ли рядом с линиями рельсов яркая/перфорированная металлическая направляющая
-    # (как серебристые EIA-310 стойки на шкафу с ПК и ИБП)
+
     def _rail_band_score(y_int: int) -> float:
         lx = int(max(0, min(image_width_px - 2, al * y_int + bl)))
         rx = int(max(lx + 10, min(image_width_px - 1, ar * y_int + br)))
@@ -487,7 +466,7 @@ def _extend_vertical_bounds_along_rails(
             return 0.0
         return 0.5 * (float(np.mean(l_edge > 0)) + float(np.mean(r_edge > 0)))
 
-    # Эталон перфорации рельса в области уже найденных устройств
+
     known_ys = np.linspace(y_top, y_bot, 24).astype(int)
     known_ys = np.clip(known_ys, 2, image_height_px - 3)
     ref_rail = float(np.median([_rail_band_score(int(yy)) for yy in known_ys]))
@@ -501,7 +480,7 @@ def _extend_vertical_bounds_along_rails(
         w_span = rx - lx
         if w_span < 40:
             return False
-        # Смотрим внутреннюю 84% ширины (исключая самые боковые колёса/стенки)
+
         pad = max(6, int(w_span * 0.08))
         ix0, ix1 = lx + pad, rx - pad
         if ix1 <= ix0 + 10:
@@ -514,22 +493,22 @@ def _extend_vertical_bounds_along_rails(
 
         edge_r = float(np.mean(row_e > 0))
         std_l = float(np.std(row_g))
-        # Доля пикселей, похожих на цвет пола/стены (отсекает строку между колёсиками!)
+
         color_dist = np.linalg.norm(row_bgr - bg_bgr_med, axis=1)
         frac_bg_color = float(np.mean((color_dist < 42.0) & (np.abs(row_g - bg_med) < 34.0)))
-        # Доля тёмного/металлического тела стойки (нейтральные или тёмные пиксели)
+
         frac_dark_or_metal = float(np.mean((row_g < 95.0) | (row_s < 45.0)))
 
-        # Строка между колёсиками на полу: проверяем и яркий пол, и тёплый оттенок дерева/плитки в тени
+
         mid0 = ix0 + int((ix1 - ix0) * 0.18)
         mid1 = ix1 - int((ix1 - ix0) * 0.18)
         mid_g = gray[y_int, mid0:mid1]
         mid_h = hsv[y_int, mid0:mid1, 0]
         mid_s = hsv[y_int, mid0:mid1, 1]
-        # Тёплый оттенок пола (дерево/ламинат/линолеум в OpenCV H∈[4..28], S>52)
+
         mid_warm_floor = float(np.mean((mid_h >= 4.0) & (mid_h <= 28.0) & (mid_s > 52.0) & (mid_g > 35.0)))
         mid_wood_or_floor = float(np.mean((mid_g > 55.0) & (mid_s > 70.0)))
-        # Затенённый деревянный пол между колёсиками (низкая яркость, но выраженно красный R >> B, S > 120)
+
         mid_bgr_row = img_bgr[y_int, mid0:mid1].astype(np.float32)
         mid_shadow_wood = float(
             np.mean(
@@ -539,7 +518,7 @@ def _extend_vertical_bounds_along_rails(
             )
         )
 
-        # Проверяем реальную локальную насыщенность/цвет фона стены или затенённого пола между ножками
+
         if bg_is_light and (
             frac_bg_color > 0.36
             or mid_wood_or_floor > 0.32
@@ -548,7 +527,7 @@ def _extend_vertical_bounds_along_rails(
         ):
             return False
 
-        # Наличие явных рельсов по бокам (надёжно держит границы на стойках с ПК и ИБП)
+
         rail_ok = has_strong_rails and _rail_band_score(y_int) >= max(0.09, ref_rail * 0.55)
 
         if frac_dark_or_metal >= 0.78 and mid_shadow_wood < 0.30 and (bg_is_light or rail_ok or edge_r >= 0.055):
@@ -571,7 +550,7 @@ def _extend_vertical_bounds_along_rails(
         bound = int(round(end_y))
         last_valid = cur
         miss_streak = 0
-        # Короткий порог пропуска (не перешагиваем зазор между рамой и колёсиками)
+
         max_miss = int(image_height_px * (0.032 if has_strong_rails else 0.012))
         max_miss = max(8, min(26, max_miss))
         while (step < 0 and cur > bound) or (step > 0 and cur < bound):
@@ -585,7 +564,7 @@ def _extend_vertical_bounds_along_rails(
                     break
         return float(last_valid)
 
-    # Не позволяем доходить до самого нижнего края фото (колёсики/плинтус), если устройства выше
+
     max_extend = max(140.0, (y_bot - y_top) * 1.25)
     limit_top = max(0.0, y_top - min(max_extend, max(y_top - q_y1, (y_bot - y_top) * 0.55)))
     limit_bot = min(float(image_height_px), y_bot + min(max_extend, max(q_y2 - y_bot, (y_bot - y_top) * 1.05)))
@@ -596,11 +575,8 @@ def _extend_vertical_bounds_along_rails(
 
 
 def is_blank_plate_crop(img_bgr: np.ndarray, bbox_px: list[float] | tuple[float, ...]) -> bool:
-    """Консервативно определяет гладкую съёмную 19" заглушку (blank plate).
 
-    Исключает высокие серверы/СХД (3U/4U) и активное тёмное оборудование со светодиодами
-    или слабоконтрастными дисковыми корзинами (Synology/APC/серверы).
-    """
+
     h, w = img_bgr.shape[:2]
     x1, y1, x2, y2 = [int(round(float(v))) for v in bbox_px]
     x1, y1 = max(0, x1), max(0, y1)
@@ -609,11 +585,11 @@ def is_blank_plate_crop(img_bgr: np.ndarray, bbox_px: list[float] | tuple[float,
     bh = y2 - y1
     if bw < 40 or bh < 12:
         return False
-    # Заглушки бывают преимущественно 1U (иногда плоские 2U): отсекаем высокие 3U/4U шасси
+
     if (bw / max(bh, 1)) < 5.5:
         return False
 
-    # Исключаем крепёжные «уши» по бокам и тонкие швы сверху/снизу
+
     ix1 = x1 + int(bw * 0.10)
     ix2 = x2 - int(bw * 0.10)
     iy1 = y1 + max(2, int(bh * 0.20))
@@ -623,12 +599,12 @@ def is_blank_plate_crop(img_bgr: np.ndarray, bbox_px: list[float] | tuple[float,
 
     crop = img_bgr[iy1:iy2, ix1:ix2]
     gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
-    # Проверяем как стандартные, так и чувствительные границы (для чёрных отсеков дисков)
+
     edge_hi = float(np.mean(cv2.Canny(gray, 55, 145) > 0))
     edge_lo = float(np.mean(cv2.Canny(gray, 25, 70) > 0))
     std_l = float(np.std(gray))
 
-    # Проверяем наличие ярких цветных индикаторов (LED питания/сети/дисков)
+
     hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
     led_pixels = int(np.sum((hsv[:, :, 1] > 105) & (hsv[:, :, 2] > 155)))
     if led_pixels >= 6:
@@ -645,19 +621,15 @@ def refine_rack_from_devices(
     image_height_px: int,
     img_bgr: Optional[np.ndarray] = None,
 ) -> tuple[list[dict], list[Point2D], str, int]:
-    """Выделяет основную колонну 19" устройств и уточняет 4 угла по краям рамок.
 
-    Отбрасывает детекции с соседних/размытых стоек по горизонтальному пересечению.
-    Если автоподбор контура захватил лишний фон или не покрывает найденную стойку,
-    восстанавливает левую и правую направляющие по линейной аппроксимации краёв устройств.
-    """
+
     if len(raw_devices) < 2 or corners_source == "manual":
         return raw_devices, corners, corners_source, 0
 
     n = len(raw_devices)
     boxes = [tuple(float(v) for v in d["bbox_px"]) for d in raw_devices]
 
-    # 1. Кластеризация по горизонтальному перекрытию (вертикально стоящие устройства одной стойки)
+
     adj: list[list[int]] = [[] for _ in range(n)]
     for i in range(n):
         ax1, _, ax2, _ = boxes[i]
@@ -704,7 +676,7 @@ def refine_rack_from_devices(
     kept_devices = [raw_devices[i] for i in sorted(kept_set)]
     dropped_count = n - len(kept_devices)
 
-    # 2. Подгоняем 4 угла по краям основной стойки, если контур неточен или слишком широк
+
     widths = [max(1.0, float(d["bbox_px"][2] - d["bbox_px"][0])) for d in kept_devices]
     med_w = float(np.median(widths))
     full_w_devs = [d for d, w in zip(kept_devices, widths) if 0.72 * med_w <= w <= 1.28 * med_w]
@@ -723,7 +695,7 @@ def refine_rack_from_devices(
     q_x1 = float(0.5 * (quad[0, 0] + quad[3, 0]))
     q_x2 = float(0.5 * (quad[1, 0] + quad[2, 0]))
 
-    # Проверяем, хорошо ли существующий контур охватывает устройства
+
     width_ratio = q_w / max(med_w, 1.0)
     covers_y = q_y1 <= dev_y1 + 18 and q_y2 >= dev_y2 - 18
     covers_x = q_x1 <= dev_x1 + 22 and q_x2 >= dev_x2 - 22
@@ -737,15 +709,15 @@ def refine_rack_from_devices(
     if contour_is_good:
         return kept_devices, corners, corners_source, dropped_count
 
-    # Подгоняем вертикальные линии x = a*y + b по левым и правым краям полноширинных устройств
+
     ys = np.array([0.5 * (float(d["bbox_px"][1]) + float(d["bbox_px"][3])) for d in full_w_devs], dtype=np.float64)
     ls = np.array([float(d["bbox_px"][0]) for d in full_w_devs], dtype=np.float64)
     rs = np.array([float(d["bbox_px"][2]) for d in full_w_devs], dtype=np.float64)
 
     y_top = dev_y1
     y_bot = dev_y2
-    # Если найденный контур разумно расширяет верх/низ (например, свободные слоты сверху/снизу),
-    # оставляем его границы, но только когда ширина контура близка к ширине устройств
+
+
     if 0.88 <= width_ratio <= 1.26:
         y_top = min(dev_y1, max(0.0, q_y1))
         y_bot = max(dev_y2, min(float(image_height_px), q_y2))
@@ -754,7 +726,7 @@ def refine_rack_from_devices(
     if len(full_w_devs) >= 3 and y_span > 40.0:
         al, bl = np.polyfit(ys, ls, 1)
         ar, br = np.polyfit(ys, rs, 1)
-        # Ограничиваем наклон линий разумными пределами (|dx/dy| <= 0.25)
+
         if abs(al) > 0.25 or abs(ar) > 0.25:
             al, bl = 0.0, float(np.median(ls))
             ar, br = 0.0, float(np.median(rs))
@@ -762,7 +734,7 @@ def refine_rack_from_devices(
         al, bl = 0.0, float(np.median(ls))
         ar, br = 0.0, float(np.median(rs))
 
-    # Расширяем верх/низ вдоль направляющих, чтобы захватывать пустые секции и корпуса ПК внутри стойки
+
     if img_bgr is not None:
         y_top, y_bot = _extend_vertical_bounds_along_rails(
             img_bgr=img_bgr,
@@ -794,7 +766,7 @@ def refine_rack_from_devices(
 
 
 def _estimate_perspective_skew(quad: np.ndarray) -> float:
-    """Возвращает относительную разницу длин верхней/нижней или боковых сторон."""
+
     top_w = float(np.linalg.norm(quad[1] - quad[0]))
     bot_w = float(np.linalg.norm(quad[2] - quad[3]))
     left_h = float(np.linalg.norm(quad[3] - quad[0]))
@@ -810,12 +782,8 @@ def detect_suspect_occupied_slots(
     n_u: int,
     slots: list[SlotState],
 ) -> int:
-    """Проверяет помеченные как «свободные» слоты на наличие нестандартных объектов
-    (например, обычного корпуса ПК на полке или тёмной панели, пропущенной детектором).
 
-    Анализирует яркость, контраст и плотность контуров внутри каждого «свободного» слота
-    на выровненной плоскости стойки. Возвращает число слотов, переведённых в статус `suspect`.
-    """
+
     if n_u <= 0 or img_bgr is None:
         return 0
     tw = 480
@@ -834,7 +802,7 @@ def detect_suspect_occupied_slots(
     for slot in slots:
         if slot.status != "free":
             continue
-        # Нумерация слотов снизу вверх -> координаты y сверху вниз
+
         y_top = (n_u - slot.u) * unit_px + int(unit_px * 0.14)
         y_bot = (n_u - slot.u + 1) * unit_px - int(unit_px * 0.14)
         strip = gray[y_top:y_bot, x0:x1]
@@ -846,8 +814,7 @@ def detect_suspect_occupied_slots(
         std_luma = float(np.std(strip))
         edge_ratio = float(np.mean(estrip > 0))
 
-        # Считаем слот подозрительным (вероятно занят ПК / полкой / пропущенной панелью),
-        # если внутри заметная фактура и резкие контуры (не пустая тёмная ниша и не ровная стена)
+
         is_textured_object = edge_ratio >= 0.085 and std_luma >= 25.0
         is_bright_chassis = mean_luma >= 62.0 and std_luma >= 26.0 and edge_ratio >= 0.055
         if is_textured_object or is_bright_chassis:
@@ -855,7 +822,7 @@ def detect_suspect_occupied_slots(
             slot.reason = f"Возможен объект (контуры {edge_ratio * 100:.1f}%, σ={std_luma:.0f})"
             flagged += 1
 
-    # Заполняем одиночный свободный 1U-слот, зажатый между двумя suspect-слотами (напр. стекло ПК)
+
     by_u = {s.u: s for s in slots}
     for s in slots:
         if s.status == "free":
@@ -955,11 +922,8 @@ def build_packing(windows: list[FreeWindow], target_u: int) -> PackingSummary:
 def check_mixed_packing(
     windows: list[FreeWindow], req_1u: int, req_2u: int
 ) -> MixCheckResult:
-    """Проверяет, поместится ли заданная комбинация модулей 2U и 1U.
 
-    Сначала размещает модули 2U с предпочтением чётных окон (чтобы не дробить запас),
-    затем распределяет модули 1U начиная с самых маленьких оставшихся окон.
-    """
+
     req_1u = max(0, int(req_1u))
     req_2u = max(0, int(req_2u))
     intervals = [[w.u_start, w.u_end] for w in windows]
@@ -967,7 +931,7 @@ def check_mixed_packing(
 
     placed_2u = 0
     while placed_2u < req_2u:
-        # Ищем окно длиной >= 2: приоритет чётным и минимальным подходящим окнам
+
         candidates = [
             (idx, iv[1] - iv[0] + 1)
             for idx, iv in enumerate(intervals)
@@ -991,7 +955,7 @@ def check_mixed_packing(
         ]
         if not candidates:
             break
-        # Для 1U выгоднее занимать самые маленькие (особенно одиночные) окна
+
         candidates.sort(key=lambda item: (item[1], intervals[item[0]][0]))
         best_idx = candidates[0][0]
         start = intervals[best_idx][0]
@@ -1056,7 +1020,7 @@ def evaluate_rack_geometry(
     list[str],
     Optional[AutoHeightEstimate],
 ]:
-    """Переводит рамки устройств (в px исходного фото) в мм, U, слоты и раскладку."""
+
     quad = points_to_array(corners)
     warnings: list[str] = []
 
@@ -1072,7 +1036,7 @@ def evaluate_rack_geometry(
     )
 
     auto_height: Optional[AutoHeightEstimate] = None
-    # Определяем высоту стойки и режим масштаба
+
     if rack_height_u is not None and rack_height_u > 0:
         n_u = int(rack_height_u)
         scale_mode = "homography_preset"
@@ -1138,7 +1102,7 @@ def evaluate_rack_geometry(
             occupied = list(range(u_start, u_end + 1))
             u_height = len(occupied)
             uncertain = False
-            # Точные экранные координаты по обратной гомографии (без смещения на наклоне!)
+
             tl_px = _unproject_pt(0.0, y_top_mm)
             tr_px = _unproject_pt(EIA_PANEL_WIDTH_MM, y_top_mm)
             bl_px = _unproject_pt(0.0, y_bot_mm)
@@ -1169,8 +1133,7 @@ def evaluate_rack_geometry(
             width_mm = abs(0.5 * ((tr_x - tl_x) + (br_x - bl_x)))
             u_raw_homog = height_mm / UNIT_HEIGHT_MM
 
-            # Инвариантная к общей высоте оценка по собственным пропорциям 19" устройства (482.6 / 44.45)
-            # Защищает от растягивания нижних 2U-блоков в 3U при съёмке сверху вниз.
+
             if (not manual_flag) and width_px >= 40 and 0.65 <= (width_mm / EIA_PANEL_WIDTH_MM) <= 1.35:
                 u_local = (height_px / width_px) * (EIA_PANEL_WIDTH_MM / UNIT_HEIGHT_MM)
                 if abs(u_local - u_raw_homog) <= 0.85:
@@ -1180,12 +1143,12 @@ def evaluate_rack_geometry(
             else:
                 u_raw = u_raw_homog
 
-            # Перевод из «сверху вниз» в стандартную нумерацию ЦОД «снизу вверх» (1U..N_U)
+
             dev_bottom_from_floor = rack_height_mm - y_bot_mm
             dev_top_from_floor = rack_height_mm - y_top_mm
             dev_center_mm = 0.5 * (dev_bottom_from_floor + dev_top_from_floor)
 
-            # Выбираем непрерывное окно длиной u_int = max(1, round(u_raw)) с максимальным перекрытием
+
             u_int = max(1, min(n_u, int(round(u_raw))))
             best_start = 1
             best_score = -1.0
@@ -1287,7 +1250,7 @@ def evaluate_rack_geometry(
             )
         )
 
-    # Сортируем устройства сверху вниз (как на фото) для удобной таблицы
+
     devices.sort(key=lambda d: (-d.u_end, d.id))
 
     slots: list[SlotState] = []
@@ -1303,8 +1266,8 @@ def evaluate_rack_geometry(
             slots.append(SlotState(u=u, status="occupied", device_ids=[claims[0][0]]))
             occupied_u += 1
         else:
-            # Если один блок реально занимает слот (>= 55%), а второй лишь слегка задевает край (< 40%) —
-            # отдаём слот основному устройству, не создавая ложного конфликта
+
+
             sorted_claims = sorted(claims, key=lambda item: item[1], reverse=True)
             if sorted_claims[0][1] >= 0.55 and sorted_claims[1][1] < 0.40:
                 slots.append(SlotState(u=u, status="occupied", device_ids=[sorted_claims[0][0]]))
@@ -1314,15 +1277,14 @@ def evaluate_rack_geometry(
                 occupied_u += 1
                 conflict_u += 1
 
-    # Отмечаем слоты под съёмными заглушками
+
     blank_slot_set = {u for d in devices if d.is_blank for u in d.occupied_slots}
     blank_u = len(blank_slot_set)
     for sl in slots:
         if sl.status == "free" and sl.u in blank_slot_set:
             sl.reason = "Заглушка (можно снять)"
 
-    # Убираем «фантомные» одиночные свободные слоты, зажатые между двумя вплотную стоящими
-    # устройствами (реальный зазор < 0.45U — физически меньше 20 мм, 1U-модуль туда не поместится).
+
     dev_by_id = {d.id: d for d in devices}
     slots_by_u = {sl.u: sl for sl in slots}
     for sl in slots:
@@ -1397,7 +1359,7 @@ def evaluate_rack_geometry(
 
     suspect_u = 0
     if img_bgr is not None:
-        # Не помечаем как suspect слоты, где уже распознана съёмная заглушка
+
         non_blank_free = [sl for sl in slots if sl.u not in blank_slot_set]
         suspect_u = detect_suspect_occupied_slots(img_bgr, quad, n_u, non_blank_free)
         free_u -= suspect_u

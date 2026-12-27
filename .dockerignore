@@ -1,4 +1,3 @@
-# Exclude everything not needed inside the Railway runtime Docker image
 .git
 .gitignore
 README.md

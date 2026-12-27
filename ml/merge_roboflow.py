@@ -1,17 +1,3 @@
-"""Объединяет один или несколько YOLO-датасетов (например, с Roboflow Universe)
-в единый датасет из 1 класса `0: device` (для дообучения YOLO26n).
-
-Автоматически:
-  - читает имена классов из data.yaml каждого исходного датасета;
-  - отбрасывает пустые слоты / шкафы целиком / кабели / порты (по ключевым словам);
-  - переназначает все классы реального 19" оборудования в class_id = 0 (`device`);
-  - удаляет дубликаты изображений по MD5-хэшу;
-  - делит на train / val / test (70 / 15 / 15) и создаёт ml/dataset.yaml.
-
-Пример:
-  python ml/merge_roboflow.py --raw ml/datasets/raw --out ml/datasets/rack_devices
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -22,7 +8,7 @@ from pathlib import Path
 
 import yaml
 
-# Классы, которые НЕ являются установленным 19" устройством (отбрасываем)
+
 EXCLUDE_KEYWORDS = (
     "empty",
     "available",
@@ -33,7 +19,7 @@ EXCLUDE_KEYWORDS = (
     "blank",
     "brand",
     "logo",
-    "rack",       # шкаф целиком (не отдельное устройство) — уточняем ниже!
+    "rack",
     "cabinet",
     "enclosure",
     "cable",
@@ -53,7 +39,7 @@ EXCLUDE_KEYWORDS = (
     "floor",
 )
 
-# Если имя содержит rack, но явно описывает устройство (напр. rack_device, rackmount_switch)
+
 KEEP_OVERRIDE_KEYWORDS = (
     "used ru",
     "used unit",
@@ -145,7 +131,7 @@ def _should_keep_class(name: str, keep_all: bool) -> bool:
         return True
     if any(k in low for k in EXCLUDE_KEYWORDS):
         return False
-    # По умолчанию сохраняем неизвестные аппаратные названия моделей
+
     return True
 
 
@@ -170,7 +156,7 @@ def _convert_label_line(line: str, keep_ids: set[int]) -> str | None:
     cls_id = int(float(parts[0]))
     if cls_id not in keep_ids:
         return None
-    # Поддержка и bbox (5 чисел), и polygon YOLO-seg (конвертация в bbox)
+
     coords = [float(v) for v in parts[1:]]
     if len(coords) == 4:
         cx, cy, w, h = coords
@@ -208,7 +194,7 @@ def main() -> None:
 
     rng = random.Random(args.seed)
     seen_hashes: set[str] = set()
-    collected: list[tuple[Path, list[str], str]] = []  # (img_path, lines, dataset_tag)
+    collected: list[tuple[Path, list[str], str]] = []
 
     for yf in yaml_files:
         ds_root = yf.parent
@@ -230,7 +216,7 @@ def main() -> None:
         for img_path in sorted(ds_root.rglob("*")):
             if img_path.suffix.lower() not in IMG_EXTS:
                 continue
-            # Ищем парный .txt в соседней папке labels
+
             parts = list(img_path.parts)
             lbl_path = None
             for idx in range(len(parts) - 1, -1, -1):

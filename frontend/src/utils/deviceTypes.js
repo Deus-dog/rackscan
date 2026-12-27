@@ -74,10 +74,6 @@ export function orderCorners(corners) {
   return [tl, tr, br, bl];
 }
 
-/**
- * Раскладывает устройства с общими U-слотами без наложения друг на друга.
- * Используется и в CSS 3D (`DetailedPseudo3DRack`), и в WebGL 3D (`WebGLRack3D`).
- */
 export function computeDeviceLayouts(devices, corners) {
   const layouts = {};
   const n = devices.length;

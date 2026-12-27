@@ -67,7 +67,7 @@ export async function saveSession({ racks, selectedRackId, blanksFreeMap, rackSt
     localStorage.setItem(SESSION_KEY, json);
   } catch {
     if (gen !== sessionWriteGen) return;
-    // Если квота localStorage переполнена — пробуем сохранить без картинок
+
     try {
       const metaOnly = racks.slice(0, 10).map((r) => ({ ...r, image_data_url: null }));
       localStorage.setItem(
@@ -82,7 +82,7 @@ export async function saveSession({ racks, selectedRackId, blanksFreeMap, rackSt
         })
       );
     } catch {
-      // ignore storage errors gracefully
+
     }
   }
 }
@@ -92,7 +92,7 @@ export function clearSession() {
   try {
     localStorage.removeItem(SESSION_KEY);
   } catch {
-    // ignore
+
   }
 }
 

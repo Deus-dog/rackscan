@@ -1,9 +1,3 @@
-"""Дообучение предобученной модели YOLO26n на одном классе `device` (п. 2.3 курсовой).
-
-После обучения автоматически копирует лучшие веса (по val) в ml/weights/best.pt,
-где их подхватывает backend/app/detector.py.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -35,7 +29,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
-    from ultralytics import YOLO  # type: ignore
+    from ultralytics import YOLO
 
     args = parse_args()
     ml_dir = Path(__file__).resolve().parent
@@ -57,9 +51,8 @@ def main() -> None:
         box=args.box,
         cos_lr=args.cos_lr,
         erasing=args.erasing,
-        # Геометрия стоек чувствительна к перевороту вверх ногами — отключаем flipud.
-        # Поворот/shear/perspective по умолчанию отключены (0.0): для широких 1U-рамок (~11:1)
-        # пересчёт повёрнутого bbox в осе-выровненный раздувает границы по высоте и ширине.
+
+
         flipud=0.0,
         fliplr=0.5,
         degrees=args.degrees,

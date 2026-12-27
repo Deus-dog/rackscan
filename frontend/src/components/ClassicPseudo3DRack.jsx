@@ -1,11 +1,6 @@
 import { useMemo } from 'react';
 import { getDeviceTypeLabel } from '../utils/deviceTypes.js';
 
-/**
- * Белая псевдо-3D модель 19" стойки (CSS 3D preserve-3d).
- * В режиме фокуса (focused) плавно увеличивается, показывает номера юнитов слева
- * и более детальные подписи на слотах.
- */
 export default function Pseudo3DRack({
   rack,
   selected,
@@ -19,7 +14,7 @@ export default function Pseudo3DRack({
   onTooltip,
 }) {
   const nU = rack.summary.rack_height_u;
-  // Масштаб подбираем так, чтобы в фокусе стойка любого размера (12U..47U) смотрелась крупно
+
   const baseUnitPx = nU >= 40 ? 9 : nU >= 30 ? 10 : nU >= 20 ? 12 : nU >= 14 ? 14 : 17;
   const unitPx = focused
     ? Math.max(12, Math.min(28, Math.floor(420 / Math.max(nU, 1))))
@@ -141,7 +136,6 @@ export default function Pseudo3DRack({
     [rack.slots]
   );
 
-  // Шаг подписей линейки юнитов в режиме приближения
   const rulerStep = nU <= 18 ? 1 : nU <= 30 ? 2 : 3;
 
   const isInHoveredWindow = (uStart, uEnd) => {
@@ -171,7 +165,7 @@ export default function Pseudo3DRack({
         <div className="rack3d-face rack3d-top" />
 
         <div className="rack3d-face rack3d-front">
-          {/* В режиме фокуса — аккуратная линейка номеров U слева */}
+
           {focused && (
             <div className="rack3d-ruler" style={{ height: `${bayHeight}px` }}>
               {Array.from({ length: nU }).map((_, idx) => {

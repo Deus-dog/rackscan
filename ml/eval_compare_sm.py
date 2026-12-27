@@ -1,5 +1,3 @@
-"""Честное прямое сравнение YOLO26s-mc vs YOLO26m-mc (+ Hybrid с YOLO26n-v3) на frozen test."""
-
 from __future__ import annotations
 
 import json
@@ -12,7 +10,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
-from app.detector import fuse_hybrid_mc_recall, suppress_container_boxes  # noqa: E402
+from app.detector import fuse_hybrid_mc_recall, suppress_container_boxes
 
 TEST_IMG_DIR = ROOT / "ml" / "datasets" / "rack_devices_mc" / "images" / "test"
 CLEAN_TEST_LBL_DIR = ROOT / "ml" / "datasets" / "rack_devices_clean" / "labels" / "test"
@@ -85,7 +83,7 @@ def _eval_boxes(preds_list: list[tuple[np.ndarray, np.ndarray, np.ndarray, np.nd
 
 
 def _bench_cpu_ms(model, imgs: list[np.ndarray]) -> float:
-    # Прогрев + медиана на CPU (имитация контейнера Railway!)
+
     _ = model.predict(source=imgs[0], imgsz=960, conf=0.12, iou=0.45, agnostic_nms=True, device="cpu", verbose=False)
     times = []
     for im in imgs[:6]:
@@ -96,7 +94,7 @@ def _bench_cpu_ms(model, imgs: list[np.ndarray]) -> float:
 
 
 def main() -> None:
-    from ultralytics import YOLO  # type: ignore
+    from ultralytics import YOLO
 
     imgs_data = []
     for img_p in sorted(TEST_IMG_DIR.glob("*")):

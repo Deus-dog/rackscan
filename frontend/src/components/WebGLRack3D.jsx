@@ -107,7 +107,6 @@ function makeFaceplateTexture(dev, isSplit) {
   c.height = h;
   const ctx = c.getContext('2d');
 
-  // Подбираем правдоподобную фактуру по типу устройства
   const isBlank = dev.is_blank || type === 'closed_unit';
   const baseTop = dev.uncertain
     ? '#fef3c7'
@@ -141,7 +140,6 @@ function makeFaceplateTexture(dev, isSplit) {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
 
-  // Крепёжные уши + винты
   ctx.fillStyle = darkFace ? '#111827' : '#94a3b8';
   ctx.fillRect(0, 0, 26, h);
   ctx.fillRect(w - 26, 0, 26, h);
@@ -153,7 +151,6 @@ function makeFaceplateTexture(dev, isSplit) {
     ctx.fill();
   }
 
-  // Тонкая окантовка панели
   ctx.strokeStyle = dev.uncertain ? '#d97706' : darkFace ? '#475569' : '#64748b';
   ctx.lineWidth = 3;
   ctx.strokeRect(27, 2, w - 54, h - 4);
@@ -161,7 +158,7 @@ function makeFaceplateTexture(dev, isSplit) {
   if (!isBlank && !isSplit) {
     const midY = h / 2;
     if (type === 'switch' || (type === 'device' && dev.u_height === 1)) {
-      // Две группы RJ45-портов + SFP+
+
       ctx.fillStyle = darkFace ? '#0f172a' : '#334155';
       for (let i = 0; i < 8; i++) {
         ctx.fillRect(46 + i * 20, midY - 14, 14, 11);
@@ -171,7 +168,7 @@ function makeFaceplateTexture(dev, isSplit) {
       ctx.fillRect(220, midY - 8, 12, 16);
       ctx.fillRect(236, midY - 8, 12, 16);
     } else if (type === 'patch_panel') {
-      // 16 розеток патч-панели + белая полоса маркировки
+
       ctx.fillStyle = '#e2e8f0';
       ctx.fillRect(46, Math.max(8, h * 0.14), 310, Math.max(6, h * 0.15));
       ctx.fillStyle = '#0f172a';
@@ -179,7 +176,7 @@ function makeFaceplateTexture(dev, isSplit) {
         ctx.fillRect(48 + i * 24, h * 0.42, 18, Math.max(12, h * 0.36));
       }
     } else if (type === 'ups') {
-      // Жёсткий чёрный корпус + синий ЖК-дисплей + решётка
+
       ctx.fillStyle = '#0f172a';
       for (let rx = 44; rx < 180; rx += 10) {
         ctx.fillRect(rx, h * 0.2, 6, h * 0.6);
@@ -190,7 +187,7 @@ function makeFaceplateTexture(dev, isSplit) {
       ctx.font = '700 18px "JetBrains Mono", monospace';
       ctx.fillText('100%', w - 144, h * 0.56);
     } else if (type === 'pdu') {
-      // Ряд розеток питания IEC
+
       ctx.fillStyle = '#0b101a';
       for (let i = 0; i < 8; i++) {
         ctx.fillRect(50 + i * 38, midY - 12, 26, 24);
@@ -202,7 +199,7 @@ function makeFaceplateTexture(dev, isSplit) {
       ctx.fillStyle = '#ef4444';
       ctx.fillRect(w - 92, midY - 9, 16, 18);
     } else if (type === 'storage_unit' || (type === 'device' && dev.u_height >= 3)) {
-      // Вертикальные корзины горячей замены HDD
+
       const cols = Math.min(8, Math.max(4, Math.floor(260 / 32)));
       for (let i = 0; i < cols; i++) {
         ctx.fillStyle = '#0f172a';
@@ -211,7 +208,7 @@ function makeFaceplateTexture(dev, isSplit) {
         ctx.fillRect(50 + i * 30, h * 0.72, 16, 4);
       }
     } else if (type === 'server' || (type === 'device' && dev.u_height === 2)) {
-      // Горизонтальные отсеки дисков 2.5" / 3.5"
+
       const rows = Math.min(4, Math.max(2, dev.u_height));
       const bh = (h * 0.66) / rows;
       for (let r = 0; r < rows; r++) {
@@ -223,7 +220,7 @@ function makeFaceplateTexture(dev, isSplit) {
         }
       }
     } else {
-      // Firewall / Router / Gateway / PSU
+
       ctx.fillStyle = '#0f172a';
       for (let i = 0; i < 6; i++) {
         ctx.fillRect(48 + i * 24, midY - 10, 16, 20);
@@ -232,7 +229,6 @@ function makeFaceplateTexture(dev, isSplit) {
       ctx.fillRect(204, midY - 6, 10, 12);
     }
 
-    // Статус LED справа
     ctx.beginPath();
     ctx.arc(w - 50, midY - 7, 5, 0, Math.PI * 2);
     ctx.fillStyle = dev.uncertain ? '#f59e0b' : '#22c55e';
@@ -243,7 +239,6 @@ function makeFaceplateTexture(dev, isSplit) {
     ctx.fill();
   }
 
-  // Текстовый шильдик
   const shortType = DEVICE_TYPE_SHORT[type];
   const label = isSplit
     ? `${dev.id} ${dev.u_height}U`
@@ -383,7 +378,6 @@ export default function WebGLRack3D({
 
     const scene = new THREE.Scene();
 
-    // Освещение архитектурной студии
     const hemi = new THREE.HemisphereLight(0xf8fbff, 0xcbd5e1, 1.05);
     scene.add(hemi);
     const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
@@ -409,7 +403,6 @@ export default function WebGLRack3D({
     rimLight.position.set(0, 5, -7);
     scene.add(rimLight);
 
-    // Пол для мягкой тени
     const floorGeo = new THREE.PlaneGeometry(40, 40);
     const floorMat = new THREE.ShadowMaterial({ opacity: 0.14 });
     const floor = new THREE.Mesh(floorGeo, floorMat);
@@ -417,7 +410,6 @@ export default function WebGLRack3D({
     floor.receiveShadow = true;
     scene.add(floor);
 
-    // Стойки в сцене
     const isFocused = Boolean(focusedRackId && racks.some((r) => r.rack_id === focusedRackId));
     const displayRacks = isFocused ? racks.filter((r) => r.rack_id === focusedRackId) : racks;
 
@@ -476,7 +468,6 @@ export default function WebGLRack3D({
       rGroup.position.set(xOffset, footH, 0);
       groupRoot.add(rGroup);
 
-      // Ножки
       const footGeo = new THREE.CylinderGeometry(0.06, 0.075, footH, 12);
       disposables.push(footGeo);
       for (const fx of [-cabW / 2 + 0.18, cabW / 2 - 0.18]) {
@@ -488,7 +479,6 @@ export default function WebGLRack3D({
         }
       }
 
-      // Корпус (верх, низ, зад, боковые грани с жалюзи)
       const backGeo = new THREE.BoxGeometry(cabW, cabH, rackD - cavD);
       const backMesh = new THREE.Mesh(backGeo, matShell);
       backMesh.position.set(0, cabH / 2, -cavD / 2);
@@ -534,7 +524,6 @@ export default function WebGLRack3D({
       rRim.position.set(cabW / 2 - wallT / 2, botH + bayH / 2, rackD / 2 - cavD / 2);
       rGroup.add(rRim);
 
-      // Подсветка выбранной стойки голубой окантовкой (обновляется без пересборки сцены!)
       if (displayRacks.length > 1) {
         const tmpBox = new THREE.BoxGeometry(cabW + 0.03, cabH + 0.03, rackD + 0.03);
         const frameEdges = new THREE.EdgesGeometry(tmpBox);
@@ -548,7 +537,6 @@ export default function WebGLRack3D({
         disposables.push(frameEdges, frameMat);
       }
 
-      // Тёмная задняя стенка полости + перфорированные рельсы EIA-310
       const cavBackGeo = new THREE.PlaneGeometry(bayW + 2 * railW, bayH);
       const cavBack = new THREE.Mesh(cavBackGeo, matCavity);
       cavBack.position.set(0, botH + bayH / 2, rackD / 2 - cavD + 0.005);
@@ -569,7 +557,6 @@ export default function WebGLRack3D({
         botBarGeo, sideRimGeo, cavBackGeo, railTex, railGeo, railMat
       );
 
-      // Устройства
       const occupiedDevices = rack.devices.filter(
         (d) => !d.is_blank || rack.slots.some((s) => s.u === d.u_start && s.status !== 'free')
       );
@@ -617,7 +604,6 @@ export default function WebGLRack3D({
         disposables.push(faceTex, sideMat, faceMat, dGeo);
       });
 
-      // Свободные окна (пульсирующий полупрозрачный голубой объём)
       const freeBlocks = buildFreeBlocks(rack, viewMode);
       freeBlocks.forEach((b, bIdx) => {
         const span = b.uEnd - b.uStart + 1;
@@ -659,7 +645,6 @@ export default function WebGLRack3D({
         disposables.push(fGeo, fMat, eGeo, eMat);
       });
 
-      // Подозрительные (suspect) и конфликтующие слоты
       rack.slots
         .filter((s) => s.status === 'suspect' || s.status === 'conflict')
         .forEach((s) => {
@@ -673,7 +658,7 @@ export default function WebGLRack3D({
           roughness: 0.45,
         });
         const sMesh = new THREE.Mesh(sGeo, sMat);
-        // Конфликтную ленту выносим чуть вперёд перед лицевой панелью (без z-fighting)
+
         sMesh.position.set(0, botH + (s.u - 0.5) * uH, isConf ? frontZ + 0.088 : frontZ - 0.01);
         sMesh.userData = {
           kind: s.status,
@@ -688,7 +673,6 @@ export default function WebGLRack3D({
         });
     });
 
-    // Камера и OrbitControls — вычисляем дистанцию по вертикальному и горизонтальному FOV с запасом 20%
     const fovDeg = 35;
     const aspect = width / height;
     const vHalf = Math.tan(((fovDeg / 2) * Math.PI) / 180);

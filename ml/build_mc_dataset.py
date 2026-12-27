@@ -1,26 +1,3 @@
-"""Сборка 11-классового датасета `rack_devices_mc` (строго без утечек в val/test).
-
-Классы (11 шт., `Empty` исключён в фон):
-  0: closed_unit   (Closed Unit / заглушка)
-  1: firewall      (Firewall)
-  2: gateway       (Gateway)
-  3: pdu           (PDU)
-  4: psu           (PSU)
-  5: patch_panel   (Patch Panel)
-  6: router        (Router)
-  7: server        (Server)
-  8: storage_unit  (Storage Unit)
-  9: switch        (Switch)
-  10: ups          (UPS)
-
-Гарантии честной оценки:
-  - Все 64 фото `val` и 63 фото `test` сопоставляются с `rack_devices_clean` по MD5/dHash
-    (100% идентичные изображения и имена файлов — прямое сравнение с v3/v4!).
-  - Синтетические Copy-Paste стойки (200 шт.) собираются СТРОГО из вырезок `train`
-    плюс чистые недублирующиеся вырезки `switch`/`patch-panel`/`blanking-panel`
-    из `patch_panels_v1` (с сохранением точного класса каждой вырезки).
-"""
-
 from __future__ import annotations
 
 import hashlib
@@ -77,7 +54,7 @@ PP_NAME_TO_MC = {
     "blanking-panel": "closed_unit",
 }
 
-# Усиленные веса для редких классов (компенсируем перекос 20:1 в многоклассовой задаче)
+
 CLASS_WEIGHT = {
     "psu": 6.5,
     "firewall": 6.0,
@@ -267,7 +244,7 @@ def main() -> None:
         (OUT_DIR / "images" / sp).mkdir(parents=True, exist_ok=True)
         (OUT_DIR / "labels" / sp).mkdir(parents=True, exist_ok=True)
 
-    # 1. Индексируем raw/rack_devices по MD5 и dHash
+
     raw_cfg = yaml.safe_load((RAW_MAIN / "data.yaml").read_text(encoding="utf-8"))
     raw_names = raw_cfg["names"]
 
@@ -357,7 +334,7 @@ def main() -> None:
                 encoding="utf-8",
             )
 
-    # 2. Добавляем чистые позитивные вырезки из patch_panels_v1 (без целых неполно-размеченных кадров!)
+
     pp_dir = CAND_DIR / "patch_panels_v1"
     pp_added: Counter = Counter()
     if (pp_dir / "data.yaml").is_file():
@@ -414,7 +391,7 @@ def main() -> None:
                         crops.append((crop, MC_TO_ID[mc_name]))
                         pp_added[mc_name] += 1
 
-    # 3. Генерируем 200 синтетических многоклассовых стоек в train
+
     weights = [CLASS_WEIGHT.get(MC_CLASSES[cid], 1.0) for _, cid in crops]
     n_synth = 200
     synth_counts: Counter = Counter()

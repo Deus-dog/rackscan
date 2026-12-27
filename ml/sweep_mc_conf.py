@@ -1,5 +1,3 @@
-"""Подбор оптимального conf для YOLO26s multi-class на замороженном test (63 фото)."""
-
 from __future__ import annotations
 
 import json
@@ -11,7 +9,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
-from app.detector import suppress_container_boxes  # noqa: E402
+from app.detector import suppress_container_boxes
 
 TEST_IMG_DIR = ROOT / "ml" / "datasets" / "rack_devices_mc" / "images" / "test"
 CLEAN_TEST_LBL_DIR = ROOT / "ml" / "datasets" / "rack_devices_clean" / "labels" / "test"
@@ -88,7 +86,7 @@ def eval_preds(preds_by_img: list[tuple[np.ndarray, np.ndarray, np.ndarray]], th
 
 
 def main() -> None:
-    from ultralytics import YOLO  # type: ignore
+    from ultralytics import YOLO
 
     w_s = ROOT / "ml" / "weights" / "rackscan_yolo26s_mc_960_best.pt"
     model = YOLO(str(w_s))

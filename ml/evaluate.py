@@ -1,12 +1,3 @@
-"""Оценка обученной модели YOLO26n на тестовой выборке (п. 2.3–2.4 курсовой).
-
-Вычисляет:
-  - mAP50 и mAP50-95 на выборке test (через ultralytics val);
-  - MAE ширины и высоты bbox В ПИКСЕЛЯХ ИСХОДНОГО ИЗОБРАЖЕНИЯ для совпавших объектов (IoU >= 0.5);
-  - количество пропусков (FN) и ложных срабатываний (FP);
-  - сохраняет визуальные примеры ошибок в ml/eval_outputs/ для вставки в пояснительную записку.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -60,7 +51,7 @@ def _load_gt_boxes(lbl_path: Path, img_w: int, img_h: int) -> list[np.ndarray]:
 
 
 def main() -> None:
-    from ultralytics import YOLO  # type: ignore
+    from ultralytics import YOLO
 
     args = parse_args()
     data_path = Path(args.data).resolve()
@@ -76,14 +67,14 @@ def main() -> None:
 
     model = YOLO(args.weights)
 
-    # 1. Официальный расчёт mAP50 на test
+
     metrics = model.val(data=str(data_path), split="test", imgsz=args.imgsz, verbose=False)
     map50 = float(metrics.box.map50)
     map50_95 = float(metrics.box.map)
     precision = float(metrics.box.mp)
     recall = float(metrics.box.mr)
 
-    # 2. Ручной расчёт MAE ширины и высоты в пикселях исходного изображения (п. 2.4)
+
     exts = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
     test_images = sorted(p for p in test_img_dir.glob("*") if p.suffix.lower() in exts)
 
@@ -106,7 +97,7 @@ def main() -> None:
             res.boxes.xyxy.cpu().numpy() if (res.boxes is not None and len(res.boxes)) else np.zeros((0, 4))
         )
 
-        # Жадное сопоставление по убыванию IoU (1-к-1)
+
         pairs: list[tuple[float, int, int]] = []
         for gi, g in enumerate(gt_boxes):
             for pi, pr in enumerate(pred_boxes):
@@ -137,11 +128,11 @@ def main() -> None:
         if (cur_fn > 0 or cur_fp > 0) and saved_errors < args.max_error_images:
             vis = img.copy()
             for gi, g in enumerate(gt_boxes):
-                color = (0, 200, 0) if gi in matched_g else (0, 215, 255)  # жёлтый = пропуск FN
+                color = (0, 200, 0) if gi in matched_g else (0, 215, 255)
                 cv2.rectangle(vis, (int(g[0]), int(g[1])), (int(g[2]), int(g[3])), color, 2)
             for pi, pr in enumerate(pred_boxes):
                 if pi not in matched_p:
-                    # красный = ложное срабатывание FP
+
                     cv2.rectangle(vis, (int(pr[0]), int(pr[1])), (int(pr[2]), int(pr[3])), (0, 0, 255), 2)
             cv2.imwrite(str(out_dir / f"err_{img_path.stem}.jpg"), vis)
             saved_errors += 1

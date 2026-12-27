@@ -6,14 +6,6 @@ import {
   resolveDeviceType,
 } from '../utils/deviceTypes.js';
 
-/**
- * Улучшенная архитектурная псевдо-3D модель 19" стойки (CSS 3D preserve-3d).
- * - Матово-белый корпус с вентиляционными решётками, ножками и двойной тенью.
- * - Углублённая тёмно-графитовая монтажная полость с перфорированными рельсами EIA-310.
- * - Объёмные лицевые панели устройств с крепёжными «ушами», винтами, вентиляцией/отсеками
- *   и лёгким выдвижением при наведении.
- * - Объёмные матово-голубые свободные окна 1U / 2U с мягким свечением.
- */
 export default function DetailedPseudo3DRack({
   rack,
   selected,
@@ -199,7 +191,7 @@ export default function DetailedPseudo3DRack({
       }}
     >
       <div className="drack-box" style={{ width: `${rackWidth}px`, height: `${rackHeight}px` }}>
-        {/* Студийные тени + опорные ножки */}
+
         <div className="drack-ambient-shadow" />
         <div className="drack-contact-shadow" />
         <div className="drack-feet">
@@ -209,7 +201,6 @@ export default function DetailedPseudo3DRack({
           <span className="drack-foot br" />
         </div>
 
-        {/* Внешние грани матово-белого корпуса */}
         <div className="drack-face drack-back" />
         <div className="drack-face drack-bottom" />
         <div className="drack-face drack-left">
@@ -228,10 +219,9 @@ export default function DetailedPseudo3DRack({
           <div className="drack-top-grommet" />
         </div>
 
-        {/* Углублённая внутренняя полость стойки */}
         <div className="drack-cavity" style={{ height: `${bayHeight}px` }}>
           <div className="drack-cav-back">
-            {/* Тонкие направляющие штрихи по U */}
+
             {Array.from({ length: nU - 1 }).map((_, idx) => (
               <div
                 key={idx}
@@ -245,11 +235,9 @@ export default function DetailedPseudo3DRack({
           <div className="drack-cav-wall drack-cav-top" />
           <div className="drack-cav-wall drack-cav-bottom" />
 
-          {/* Перфорированные рельсы EIA-310 */}
           <div className="drack-rail left" />
           <div className="drack-rail right" />
 
-          {/* Объёмные блоки (устройства, конфликты, подозрительные и свободные окна) */}
           <div className="drack-bay-content">
             {occupiedDevices.map((d) => {
               const bottomPx = (d.u_start - 1) * unitPx + 1;
@@ -314,7 +302,7 @@ export default function DetailedPseudo3DRack({
                     hideTip();
                   }}
                 >
-                  {/* 3D толщина модуля при вращении */}
+
                   <span className="drack-dev-cap top" />
                   <span className="drack-dev-cap bottom" />
                   <span className="drack-dev-cap side-l" />
@@ -465,7 +453,6 @@ export default function DetailedPseudo3DRack({
           </div>
         </div>
 
-        {/* Передняя архитектурная рамка (4 планки, чтобы не перекрывать полость) */}
         <div className="drack-front-frame">
           <div className="drack-frame-bar top">
             <span className="drack-badge">19″ · {nU}U</span>

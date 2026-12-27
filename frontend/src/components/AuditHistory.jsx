@@ -40,7 +40,6 @@ export default function AuditHistory({ rack, snapshots, onSaveSnapshot, onDelete
   const [snapName, setSnapName] = useState('');
   const [compareId, setCompareId] = useState('');
 
-  // При переключении на другую стойку сбрасываем выбранный вручную снимок
   useEffect(() => {
     setCompareId('');
   }, [rack.rack_id]);
@@ -48,7 +47,7 @@ export default function AuditHistory({ rack, snapshots, onSaveSnapshot, onDelete
   const activeSnap = useMemo(() => {
     if (!snapshots.length) return null;
     if (compareId) return snapshots.find((s) => s.id === compareId) || null;
-    // По умолчанию предлагаем последний снимок того же файла или вообще последний
+
     const sameFile = snapshots.find((s) => s.filename === rack.filename);
     return sameFile || snapshots[0] || null;
   }, [snapshots, compareId, rack.filename]);

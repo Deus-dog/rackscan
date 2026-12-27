@@ -1,9 +1,3 @@
-"""Генерирует 3 реалистичные синтетические демо-стойки (42U, 24U, 12U) для проверки UI и API.
-
-Все изображения явно помечены в manifest.json как синтетические (is_synthetic: true)
-и используются только для демонстрации геометрии EIA-310, упаковки 1U/2U и 3D-визуализации.
-"""
-
 from __future__ import annotations
 
 import json
@@ -30,7 +24,7 @@ def _draw_device(
     kind: str,
     rng: np.random.Generator,
 ) -> None:
-    """Рисует аккуратную лицевую панель 19" устройства (сервер, коммутатор, ИБП, патч-панель)."""
+
     palettes = {
         "switch": ((56, 62, 72), (76, 84, 96)),
         "patch": ((40, 44, 52), (55, 60, 70)),
@@ -40,25 +34,25 @@ def _draw_device(
         "organizer": ((46, 50, 58), (62, 68, 78)),
     }
     base_c, hi_c = palettes.get(kind, palettes["server"])
-    # Небольшой зазор по высоте между устройствами, как в реальных стойках
+
     pad_y = max(2, int(h * 0.04))
     yy0 = y0 + pad_y
     yy1 = y0 + h - pad_y
     if yy1 <= yy0 + 4:
         yy0, yy1 = y0, y0 + h
 
-    # Основной корпус с лёгким вертикальным градиентом
+
     for yy in range(yy0, yy1):
         t = (yy - yy0) / max(1, yy1 - yy0 - 1)
         shade = 1.0 - 0.22 * abs(t - 0.35)
         color = tuple(int(np.clip(c * shade, 0, 255)) for c in hi_c)
         cv2.line(canvas, (x0, yy), (x0 + w, yy), color, 1)
 
-    # Крепёжные «уши» слева и справа (ширина ~4%)
+
     ear_w = max(8, int(w * 0.036))
     cv2.rectangle(canvas, (x0, yy0), (x0 + ear_w, yy1), base_c, -1)
     cv2.rectangle(canvas, (x0 + w - ear_w, yy0), (x0 + w, yy1), base_c, -1)
-    # Винты
+
     for ex in (x0 + ear_w // 2, x0 + w - ear_w // 2):
         for ey in (yy0 + max(5, (yy1 - yy0) // 4), yy1 - max(5, (yy1 - yy0) // 4)):
             cv2.circle(canvas, (ex, ey), 2, (195, 202, 212), -1)
@@ -67,7 +61,7 @@ def _draw_device(
     ix1 = x0 + w - ear_w - 6
     ih = yy1 - yy0
 
-    # Детали в зависимости от типа устройства
+
     if kind in ("switch", "patch"):
         port_h = max(7, min(14, int(ih * 0.34)))
         port_w = max(7, int((ix1 - ix0) / 34))
@@ -85,14 +79,14 @@ def _draw_device(
                 cv2.circle(canvas, (px + port_w // 2, max(yy0 + 3, py - 3)), 1, led, -1)
             px += port_w + gap
             count += 1
-        # SFP-слоты справа
+
         for k in range(4):
             sx = ix1 - 12 - k * (port_w + 4)
             cv2.rectangle(canvas, (sx - port_w, py), (sx, py + port_h), (28, 34, 42), -1)
             cv2.rectangle(canvas, (sx - port_w, py), (sx, py + port_h), (150, 160, 175), 1)
 
     elif kind == "server":
-        # Дисковые корзины (bays)
+
         bays = 8 if h < 70 else 12
         bay_w = max(14, (ix1 - ix0 - 65) // bays)
         by0 = yy0 + max(4, int(ih * 0.16))
@@ -104,18 +98,18 @@ def _draw_device(
                 break
             cv2.rectangle(canvas, (bx0, by0), (bx1, by1), (36, 40, 48), -1)
             cv2.rectangle(canvas, (bx0, by0), (bx1, by1), (130, 138, 150), 1)
-            # Перфорация диска
+
             for vy in range(by0 + 4, by1 - 3, 5):
                 cv2.line(canvas, (bx0 + 3, vy), (bx1 - 3, vy), (22, 24, 30), 2)
-            # Синий / зелёный индикатор
+
             cv2.rectangle(canvas, (bx0 + 3, by0 + 2), (bx0 + 7, by0 + 5), (245, 190, 65), -1)
             cv2.circle(canvas, (bx1 - 5, by0 + 4), 2, (80, 230, 120), -1)
-        # Кнопка питания и статус-панель справа
+
         cv2.circle(canvas, (ix1 - 24, (yy0 + yy1) // 2), 4, (235, 185, 60), -1)
         cv2.rectangle(canvas, (ix1 - 44, by0 + 2), (ix1 - 34, by0 + 10), (90, 220, 120), -1)
 
     elif kind == "storage":
-        # 4U массив дисков с сеткой 4x3
+
         cols, rows = 6, 3
         cw = (ix1 - ix0 - 28) // cols
         ch = max(10, (ih - 18) // rows)
@@ -131,41 +125,41 @@ def _draw_device(
                 cv2.line(canvas, (bx0 + 14, (by0 + by1) // 2), (bx1 - 8, (by0 + by1) // 2), (165, 175, 190), 2)
 
     elif kind == "ups":
-        # ЖК-дисплей + вертикальные вентиляционные щели
+
         lcd_x0 = ix0 + 18
         lcd_x1 = lcd_x0 + max(42, int((ix1 - ix0) * 0.16))
         lcd_y0 = yy0 + max(6, int(ih * 0.22))
         lcd_y1 = yy1 - max(6, int(ih * 0.22))
         cv2.rectangle(canvas, (lcd_x0, lcd_y0), (lcd_x1, lcd_y1), (195, 145, 55), -1)
         cv2.rectangle(canvas, (lcd_x0, lcd_y0), (lcd_x1, lcd_y1), (235, 210, 140), 1)
-        # Индикаторы заряда
+
         for k in range(5):
             lx = lcd_x1 + 14 + k * 9
             cv2.rectangle(canvas, (lx, lcd_y0 + 2), (lx + 5, lcd_y1 - 2), (80, 225, 110), -1)
-        # Вентиляция
+
         vx = lcd_x1 + 78
         while vx < ix1 - 14:
             cv2.line(canvas, (vx, yy0 + 6), (vx, yy1 - 6), (18, 20, 24), 3)
             vx += 8
 
     elif kind == "organizer":
-        # Гребёнка кабельного органайзера
+
         step = max(14, (ix1 - ix0) // 18)
         for ox in range(ix0 + 10, ix1 - 10, step):
             cv2.rectangle(canvas, (ox, yy0 + 4), (ox + 5, yy1 - 4), (110, 118, 130), -1)
 
-    # Тонкая верхняя и нижняя кромки корпуса для реалистичности
+
     cv2.rectangle(canvas, (x0, yy0), (x0 + w, yy1), (125, 132, 145), 1)
     cv2.line(canvas, (x0 + 1, yy0 + 1), (x0 + w - 1, yy0 + 1), (170, 178, 190), 1)
 
 
 def _render_rack(
     n_u: int,
-    layout: list[tuple[int, int, str]],  # (u_start, u_end, kind) снизу вверх
+    layout: list[tuple[int, int, str]],
     seed: int,
     tilt_px: int = 0,
 ) -> tuple[np.ndarray, int, int, int, int]:
-    """Рисует стойку на светлом минималистичном фоне с опциональным наклоном перспективы."""
+
     rng = np.random.default_rng(seed)
     unit_px = 26 if n_u >= 36 else (34 if n_u >= 20 else 48)
     rack_w = int(round(unit_px * (EIA_PANEL_WIDTH_MM / UNIT_HEIGHT_MM)))
@@ -177,7 +171,7 @@ def _render_rack(
     canvas_w = rack_w + 2 * (pad_x + frame_t)
     canvas_h = rack_h + 2 * (pad_y + frame_t)
 
-    # Светлый студийный градиентный фон
+
     canvas = np.zeros((canvas_h, canvas_w, 3), dtype=np.uint8)
     for y in range(canvas_h):
         t = y / max(1, canvas_h - 1)
@@ -189,14 +183,14 @@ def _render_rack(
     rx1 = rx0 + rack_w
     ry1 = ry0 + rack_h
 
-    # Внешний корпус шкафа
+
     cv2.rectangle(canvas, (rx0 - frame_t, ry0 - frame_t), (rx1 + frame_t, ry1 + frame_t), (28, 30, 34), -1)
     cv2.rectangle(canvas, (rx0 - frame_t, ry0 - frame_t), (rx1 + frame_t, ry1 + frame_t), (90, 96, 108), 2)
 
-    # Тёмная внутренняя пустая ниша
+
     cv2.rectangle(canvas, (rx0, ry0), (rx1, ry1), (12, 13, 16), -1)
 
-    # Боковые вертикальные рельсы с перфорацией под 1U
+
     rail_w = max(8, int(rack_w * 0.036))
     for rx in (rx0, rx1 - rail_w):
         cv2.rectangle(canvas, (rx, ry0), (rx + rail_w, ry1), (24, 26, 30), -1)
@@ -211,7 +205,7 @@ def _render_rack(
                     -1,
                 )
 
-    # Рисуем устройства строго по их слотам (снизу вверх -> координаты y сверху вниз)
+
     occupied = set()
     for u_start, u_end, kind in layout:
         for u in range(u_start, u_end + 1):
@@ -220,7 +214,7 @@ def _render_rack(
         dev_h = (u_end - u_start + 1) * unit_px
         _draw_device(canvas, rx0, y_top, rack_w, dev_h, kind, rng)
 
-    # Лёгкая реалистичная зернистость матрицы камеры
+
     noise = rng.normal(0, 1.3, canvas.shape).astype(np.float32)
     canvas = np.clip(canvas.astype(np.float32) + noise, 0, 255).astype(np.uint8)
 
@@ -235,7 +229,7 @@ def _render_rack(
             ],
             dtype=np.float32,
         )
-        # Применяем перспективу ко всему холсту
+
         full_src = np.array([[0, 0], [canvas_w, 0], [canvas_w, canvas_h], [0, canvas_h]], dtype=np.float32)
         full_dst = np.array(
             [
@@ -256,7 +250,7 @@ def _render_rack(
         )
         _ = (src, dst)
 
-    # Считаем эталонные свободные окна и максимум 1U/2U
+
     occ_u = len(occupied)
     free_u = n_u - occ_u
     max_2u = 0

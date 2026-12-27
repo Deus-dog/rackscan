@@ -1,5 +1,3 @@
-"""Проверка тюнинга порогов Hybrid YOLO26m-mc + YOLO26n-v3 (без утечек, frozen test)."""
-
 from __future__ import annotations
 
 import json
@@ -11,7 +9,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
-from app.detector import fuse_hybrid_mc_recall, suppress_container_boxes  # noqa: E402
+from app.detector import fuse_hybrid_mc_recall, suppress_container_boxes
 
 TEST_IMG_DIR = ROOT / "ml" / "datasets" / "rack_devices_mc" / "images" / "test"
 CLEAN_TEST_LBL_DIR = ROOT / "ml" / "datasets" / "rack_devices_clean" / "labels" / "test"
@@ -38,7 +36,7 @@ def _load_gt_px(lbl_path: Path, iw: int, ih: int) -> np.ndarray:
 
 
 def main() -> None:
-    from ultralytics import YOLO  # type: ignore
+    from ultralytics import YOLO
 
     m_m = YOLO(str(ROOT / "ml" / "weights" / "rackscan_yolo26m_mc_960_best.pt"))
     m_n = YOLO(str(ROOT / "ml" / "weights" / "rackscan_yolo26n_v3_960_best.pt"))

@@ -49,12 +49,10 @@ export default function RackRow3D({
   const total1u = racks.reduce((s, r) => s + r.packing.max_1u, 0);
   const total2u = racks.reduce((s, r) => s + r.packing.max_2u, 0);
 
-  // Плавная смена ракурса при переходе в режим приближения и обратно
   useEffect(() => {
     setRot(isFocused ? FOCUS_ROT : ROW_ROT);
   }, [isFocused, focusedRackId]);
 
-  // Esc возвращает к общему ряду
   useEffect(() => {
     if (!isFocused) return;
     const onKey = (e) => {

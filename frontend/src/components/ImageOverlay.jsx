@@ -14,12 +14,12 @@ export default function ImageOverlay({
   const [editCorners, setEditCorners] = useState(false);
   const [draftCorners, setDraftCorners] = useState(null);
   const [activeDragIdx, setActiveDragIdx] = useState(null);
-  const [draftBox, setDraftBox] = useState(null); // { id, x1, y1, x2, y2 }
+  const [draftBox, setDraftBox] = useState(null);
   const [selectedDevId, setSelectedDevId] = useState(null);
 
   const dragIdxRef = useRef(null);
   const draftBoxRef = useRef(null);
-  const boxDragModeRef = useRef(null); // { id, handle, startPt, orig }
+  const boxDragModeRef = useRef(null);
   const activePointerIdRef = useRef(null);
   const draftCornersRef = useRef(null);
   const cleanupRef = useRef(null);
@@ -31,7 +31,6 @@ export default function ImageOverlay({
   const corners = draftCorners || rack.corners;
   const nU = rack.summary.rack_height_u;
 
-  // Сбрасываем черновик при смене стойки
   useEffect(() => {
     cleanupRef.current?.();
     cleanupRef.current = null;
@@ -46,7 +45,6 @@ export default function ImageOverlay({
     setActiveDragIdx(null);
   }, [rack.rack_id]);
 
-  // Синхронизируем черновик с подтверждёнными углами, только если сейчас не идёт перетаскивание
   useEffect(() => {
     if (dragIdxRef.current === null) {
       draftCornersRef.current = null;
@@ -54,7 +52,6 @@ export default function ImageOverlay({
     }
   }, [rack.corners]);
 
-  // Гарантированно снимаем глобальные слушатели при размонтировании
   useEffect(() => () => cleanupRef.current?.(), []);
 
   const toImageCoords = (clientX, clientY) => {
@@ -96,7 +93,6 @@ export default function ImageOverlay({
     e.preventDefault();
     e.stopPropagation();
 
-    // На случай если предыдущий drag не успел завершиться штатно
     cleanupRef.current?.();
 
     dragIdxRef.current = idx;

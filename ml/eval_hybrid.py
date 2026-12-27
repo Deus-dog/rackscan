@@ -1,5 +1,3 @@
-"""Проверка гибрида YOLO26s-mc (19.4 MB, 11 классов) + YOLO26n-v3 (5.5 MB, 1 класс) на frozen test."""
-
 from __future__ import annotations
 
 import json
@@ -11,7 +9,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
-from app.detector import suppress_container_boxes  # noqa: E402
+from app.detector import suppress_container_boxes
 
 TEST_IMG_DIR = ROOT / "ml" / "datasets" / "rack_devices_mc" / "images" / "test"
 CLEAN_TEST_LBL_DIR = ROOT / "ml" / "datasets" / "rack_devices_clean" / "labels" / "test"
@@ -42,7 +40,7 @@ def fuse_hybrid(
     b_n: np.ndarray, c_n: np.ndarray,
     mc_thr: float, n_thr: float, mc_solo_thr: float = 0.40, n_solo_thr: float = 0.48, w_mc: float = 2.0, iou_thr: float = 0.45,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Сохраняет точные рамки и классы YOLO26s-mc, добирая пропуски 1-классовым YOLO26n-v3."""
+
     m1 = c_mc >= mc_thr
     b1, c1, cl1 = b_mc[m1], c_mc[m1], cl_mc[m1]
     m2 = c_n >= n_thr
@@ -79,7 +77,7 @@ def fuse_hybrid(
         if float(c2[j]) >= n_solo_thr:
             out_b.append(b2[j])
             out_c.append(float(c2[j]))
-            out_cl.append(-1)  # generic "device"
+            out_cl.append(-1)
 
     if not out_b:
         return np.zeros((0, 4), np.float32), np.zeros((0,), np.float32), np.zeros((0,), np.int32)
@@ -93,7 +91,7 @@ def fuse_hybrid(
 
 
 def main() -> None:
-    from ultralytics import YOLO  # type: ignore
+    from ultralytics import YOLO
 
     m_mc = YOLO(str(ROOT / "ml" / "weights" / "rackscan_yolo26s_mc_960_best.pt"))
     m_n = YOLO(str(ROOT / "ml" / "weights" / "rackscan_yolo26n_v3_960_best.pt"))
@@ -112,7 +110,7 @@ def main() -> None:
         c2 = r2.boxes.conf.cpu().numpy() if r2.boxes is not None and len(r2.boxes) else np.zeros((0,), np.float32)
         cache.append((gt, b1, c1, cl1, b2, c2))
 
-    # Сравниваем только YOLO26n-v3 vs Hybrid (YOLO26s-mc + YOLO26n-v3)
+
     for mc_t, n_t, ms, ns, w_mc in [
         (0.14, 0.25, 0.42, 0.48, 2.0),
         (0.14, 0.22, 0.45, 0.50, 2.2),

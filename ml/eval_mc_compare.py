@@ -1,11 +1,3 @@
-"""Честное сравнение YOLO26s multi-class на замороженном test (63 реальных фото).
-
-Считает:
-  1. Per-class и общие метрики YOLO (`mAP50`, `mAP50-95`, `P`, `R`).
-  2. Class-agnostic метрики локализации (строго сравнимые с `v3` и `v3+v4 WBF`):
-     TP, FP, FN, dup, Mean/Median IoU, MAE_w, MAE_h, dw, dh при conf=0.35, iou=0.45.
-"""
-
 from __future__ import annotations
 
 import json
@@ -18,11 +10,11 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.detector import suppress_container_boxes  # noqa: E402
+from app.detector import suppress_container_boxes
 
 TEST_IMG_DIR = ROOT / "ml" / "datasets" / "rack_devices_mc" / "images" / "test"
 TEST_LBL_DIR = ROOT / "ml" / "datasets" / "rack_devices_mc" / "labels" / "test"
-# Для строгого class-agnostic сравнения против v3+v4 WBF используем те же clean test метки!
+
 CLEAN_TEST_LBL_DIR = ROOT / "ml" / "datasets" / "rack_devices_clean" / "labels" / "test"
 DATA_YAML = ROOT / "ml" / "dataset_mc.yaml"
 OUT_JSON = ROOT / "ml" / "eval_outputs" / "metrics_yolo26s_mc_960.json"
@@ -51,14 +43,14 @@ def _load_gt_px(lbl_path: Path, iw: int, ih: int) -> np.ndarray:
 
 
 def main() -> None:
-    from ultralytics import YOLO  # type: ignore
+    from ultralytics import YOLO
 
     weights = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "ml" / "weights" / "rackscan_yolo26s_mc_960_best.pt"
     if not weights.is_file():
         raise FileNotFoundError(f"Веса не найдены: {weights}")
 
     model = YOLO(str(weights))
-    # 1. Официальная валидация на test (workers=0 на Windows!)
+
     val_res = model.val(data=str(DATA_YAML), split="test", imgsz=960, batch=4, workers=0, verbose=False)
     per_class = {}
     names = model.names
@@ -70,7 +62,7 @@ def main() -> None:
                 "ap50_95": round(float(val_res.box.ap[i]), 4),
             }
 
-    # 2. Class-agnostic оценка локализации (идентично v3 / v3+v4 WBF)
+
     tp = fp = fn = dup = 0
     ious: list[float] = []
     dw_list: list[float] = []

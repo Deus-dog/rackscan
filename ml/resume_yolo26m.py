@@ -1,5 +1,3 @@
-"""Возобновление обучения YOLO26m multi-class с чекпоинта last.pt (эпоха 19/100)."""
-
 from __future__ import annotations
 
 import shutil
@@ -7,7 +5,7 @@ from pathlib import Path
 
 
 def main() -> None:
-    from ultralytics import YOLO  # type: ignore
+    from ultralytics import YOLO
 
     ml_dir = Path(__file__).resolve().parent
     run_dir = ml_dir / "runs" / "rackscan_yolo26m_mc_960"

@@ -56,7 +56,6 @@ export default function App() {
       .catch((err) => setError(err.message));
   }, []);
 
-  // Автосохранение сессии в localStorage (переживает перезагрузку F5)
   useEffect(() => {
     if (!racks.length) {
       clearSession();
@@ -138,7 +137,7 @@ export default function App() {
       return merged;
     });
     setSelectedRackId(newItems[0].rack_id);
-    // Если загружено 1 фото — сразу показываем крупный план, если несколько — общий ряд
+
     setFocusedRackId(newItems.length === 1 && racks.length === 0 ? newItems[0].rack_id : null);
   };
 
@@ -148,7 +147,7 @@ export default function App() {
     setLoading(true);
     setError('');
     try {
-      // Высота стойки всегда определяется автоматически по стандарту EIA-310
+
       const results = await analyzeFiles(files, {
         rackHeightU: null,
         conf: Number(conf),
@@ -172,7 +171,7 @@ export default function App() {
     const rackId = baseRack.rack_id;
     const seq = ++recalcSeqRef.current;
     setError('');
-    // Оптимистично обновляем углы сразу, чтобы ручки не «отпрыгивали» во время запроса
+
     const prevCorners = baseRack.corners.map((c) => ({ ...c }));
     const prevSource = baseRack.corners_source;
     if (overrides?.corners) {
@@ -212,7 +211,6 @@ export default function App() {
     }
   };
 
-  // Полный повторный анализ фото по новым ручным углам (с перепроверкой устройств, заглушек, suspect и высоты U)
   const handleCommitCorners = async (corners) => {
     if (!selectedRack) return;
     const rackId = selectedRack.rack_id;
@@ -229,7 +227,7 @@ export default function App() {
     const prevSource = selectedRack.corners_source;
     setError('');
     setReanalyzingCorners(true);
-    // Сразу двигаем ручки на экране, чтобы они не отпрыгивали назад во время анализа
+
     setRacks((prev) =>
       prev.map((r) =>
         r.rack_id === rackId
@@ -277,7 +275,6 @@ export default function App() {
     }
   };
 
-  // Передетекция активной стойки при изменении ползунка «Порог» (с дебаунсом)
   useEffect(() => {
     if (!confMountedRef.current) {
       confMountedRef.current = true;
@@ -319,7 +316,7 @@ export default function App() {
       }
     }, 350);
     return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [conf]);
 
   const handleResolveSuspect = (rackId, u, action) => {

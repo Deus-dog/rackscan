@@ -1,5 +1,3 @@
-"""Метаданные и генератор встроенных синтетических демо-стоек (42U, 24U, 12U)."""
-
 from __future__ import annotations
 
 import json

@@ -7,11 +7,6 @@ function shortRackName(filename) {
   return `${base.slice(0, 8)}…${base.slice(-7)}`;
 }
 
-/**
- * Распределяет желаемую закупку модулей (4U, 3U, 2U, 1U) сразу по всем загруженным стойкам.
- * Стратегия: от крупных к мелким (Best-Fit по минимальному остатку окна),
- * с учётом лимитов питания/массы каждой стойки, если они заданы.
- */
 function planFleetPlacement(racks, demand, wattsPerU, kgPerU) {
   const modules = [];
   for (const size of [4, 3, 2, 1]) {
@@ -20,7 +15,6 @@ function planFleetPlacement(racks, demand, wattsPerU, kgPerU) {
   }
   if (!modules.length) return { placed: [], missing: {}, byRack: [] };
 
-  // Копируем окна и остатки лимитов для каждой стойки
   const state = racks.map((r) => ({
     rack: r,
     intervals: r.free_windows.map((w) => [w.u_start, w.u_end]),
@@ -52,7 +46,7 @@ function planFleetPlacement(racks, demand, wattsPerU, kgPerU) {
         const [a, b] = st.intervals[wi];
         const len = b - a + 1;
         if (len < size) continue;
-        // Приоритет: точное совпадение длины -> минимальный остаток -> меньшая чётность -> более нижний слот
+
         const leftover = len - size;
         const score = [leftover === 0 ? 0 : 1, leftover % 2, leftover, a];
         if (

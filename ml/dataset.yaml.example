@@ -1,6 +1,3 @@
-# Скопируйте в dataset.yaml и укажите фактический путь к вашему датасету.
-# Формат аннотаций: YOLO TXT (0 cx cy w h, нормированные на [0..1]).
-
 path: ./datasets/rack_devices
 train: images/train
 val: images/val

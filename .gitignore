@@ -1,4 +1,3 @@
-# Python
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -8,11 +7,9 @@ venv/
 .env
 .env.*
 
-# Node / Frontend
 node_modules/
 frontend/dist/
 
-# ML datasets, runs, local yaml configs & heavy weights (keep only production pair for Railway!)
 runs/
 ml/datasets/
 ml/runs/
@@ -27,7 +24,6 @@ ml/dataset_v4.yaml
 !ml/weights/best.pt
 !ml/weights/aux_recall.pt
 
-# Coursework binaries, drafts & Word lock files (keep docs/assets/, ANNOTATION_GUIDE.md, DEPLOY_RAILWAY.md)
 docs/*.docx
 docs/*.pdf
 docs/*.mp4
@@ -35,7 +31,6 @@ docs/*.pptx
 docs/~$*
 docs/Пояснение_*.md
 
-# OS / IDE / Logs
 .DS_Store
 Thumbs.db
 .vscode/
